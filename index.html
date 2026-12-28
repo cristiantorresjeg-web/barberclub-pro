@@ -4,353 +4,966 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BarberClub Pro — Fidelización Digital en la Nube</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* =======================================================================
+       1. TOKENS DE DISEÑO Y PALETA DINÁMICA (HASTA 3 COLORES CARACTERÍSTICOS)
+       ======================================================================= */
     :root {
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+
+      /* Color 1: Principal | Color 2: Secundario | Color 3: Acento */
       --c1: #D4AF37;
       --c1-rgb: 212, 175, 55;
+      --c1-contrast: #09090B;
+
       --c2: #E5E7EB;
       --c2-rgb: 229, 231, 235;
+
       --c3: #F59E0B;
       --c3-rgb: 245, 158, 11;
-      --bg: #09090B;
-      --card: #121215;
-      --elev: #1A1A1F;
-      --input: #0D0D10;
-      --text: #FAFAFA;
-      --muted: #A1A1AA;
-      --border: rgba(255, 255, 255, 0.12);
+
+      /* Tema Oscuro de Lujo (por defecto) */
+      --bg-app: #09090B;
+      --bg-card: #121215;
+      --bg-elevated: #1A1A1F;
+      --bg-input: #0D0D10;
+      --pass-bg: linear-gradient(155deg, #1D212B 0%, #101218 60%, #09090B 100%);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #FAFAFA;
+      --text-secondary: #D4D4D8;
+      --text-muted: #71717A;
+      --shadow-card: 0 24px 52px -18px rgba(0, 0, 0, 0.8);
     }
+
     body[data-theme="light"] {
-      --bg: #F4F4F5;
-      --card: #FFFFFF;
-      --elev: #FAFAFA;
-      --input: #F4F4F5;
-      --text: #09090B;
-      --muted: #52525B;
-      --border: rgba(9, 9, 11, 0.14);
+      --bg-app: #F4F4F5;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #FAFAFA;
+      --bg-input: #F4F4F5;
+      --pass-bg: linear-gradient(155deg, #1E2430 0%, #10141B 100%);
+      --border-subtle: rgba(9, 9, 11, 0.09);
+      --border-strong: rgba(9, 9, 11, 0.16);
+      --text-primary: #09090B;
+      --text-secondary: #3F3F46;
+      --text-muted: #71717A;
+      --shadow-card: 0 20px 44px -18px rgba(9, 9, 11, 0.2);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 50% -8%, rgba(var(--c1-rgb), 0.20), transparent 52%),
+        radial-gradient(circle at 92% 18%, rgba(var(--c2-rgb), 0.10), transparent 44%),
+        radial-gradient(circle at 10% 88%, rgba(var(--c3-rgb), 0.10), transparent 45%);
+      color: var(--text-primary);
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px 14px 56px;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .shell { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
+
+    button, input, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: transparent; }
     .hidden { display: none !important; }
+
+    .shell {
+      width: 100%;
+      max-width: 472px;
+      min-height: 100vh;
+      padding: 18px 16px 48px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fade-in { animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes rewardPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(var(--c3-rgb), 0.35); }
+      50% { box-shadow: 0 0 24px 4px rgba(var(--c3-rgb), 0.6); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.35s ease; }
+
+    /* =======================================================================
+       2. SUPERFICIES, INPUTS Y BOTONES
+       ======================================================================= */
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
     }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 9px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--border);
-      font-size: 12px; font-weight: 700;
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
     }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #F59E0B; display: inline-block; margin-right: 6px; }
-    .dot.ok { background: #10B981; box-shadow: 0 0 8px rgba(16,185,129,.7); }
-    .pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
-      background: rgba(var(--c3-rgb), .16); color: var(--c3); border: 1px solid rgba(var(--c3-rgb), .4);
+
+    .input, .textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .pill.active { background: rgba(16,185,129,.16); color: #34D399; border-color: rgba(16,185,129,.45); }
-    .pill.expired { background: rgba(239,68,68,.18); color: #FCA5A5; border-color: rgba(239,68,68,.45); }
-    .trial-banner {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 14px; border-radius: 16px; margin-bottom: 12px;
-      background: linear-gradient(135deg, rgba(var(--c1-rgb), .15), rgba(var(--c3-rgb), .12));
-      border: 1px solid rgba(var(--c3-rgb), .4);
+
+    .textarea { min-height: 68px; resize: vertical; }
+
+    .input:focus, .textarea:focus {
+      border-color: var(--c1);
+      box-shadow: 0 0 0 3px rgba(var(--c1-rgb), 0.18);
     }
-    .trial-banner.active { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.4); }
-    .trial-banner.expired { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.45); }
-    .clock { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 800; color: var(--c3); }
-    .trial-banner.active .clock { color: #34D399; }
-    .trial-banner.expired .clock { color: #FCA5A5; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 5px; }
-    .input, .textarea, select {
-      width: 100%; padding: 11px 12px; border-radius: 12px;
-      background: var(--input); color: var(--text); border: 1px solid var(--border); font-size: 14px;
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 56%, var(--c3) 100%);
+      color: var(--c1-contrast);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 26px -10px rgba(var(--c1-rgb), 0.6);
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
-    .textarea { min-height: 70px; resize: vertical; }
-    .btn {
-      width: 100%; padding: 12px 14px; border-radius: 12px; border: none; font-weight: 800; font-size: 14px;
-      cursor: pointer; margin-top: 10px;
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
     }
-    .btn-gold { background: linear-gradient(135deg, var(--c1), var(--c2), var(--c3)); color: #09090B; }
-    .btn-ghost { background: var(--elev); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239,68,68,.15); color: #FCA5A5; border: 1px solid rgba(239,68,68,.4); }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--elev); padding: 4px; border-radius: 14px; }
-    .tab { padding: 10px; border-radius: 10px; border: none; background: transparent; color: var(--muted); font-weight: 800; cursor: pointer; }
-    .tab.active { background: var(--c1); color: #09090B; }
-    .pass-card {
-      background: radial-gradient(circle at 90% 10%, rgba(var(--c2-rgb), .22), transparent 45%),
-                  linear-gradient(155deg, #1E2430 0%, #101218 65%, #09090B 100%);
-      color: #FAFAFA; border: 1px solid rgba(var(--c1-rgb), .5); border-radius: 22px; padding: 18px;
+    .btn-ghost:hover { border-color: var(--c1); color: var(--c1); }
+
+    .btn-danger {
+      color: #F87171;
+      border-color: rgba(248, 113, 113, 0.35);
     }
-    .bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; margin: 12px 0; }
-    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--c1), var(--c3)); }
-    .stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .btn-danger:hover { border-color: #F87171; color: #FCA5A5; }
+
+    .form-group { margin-bottom: 13px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* =======================================================================
+       3. BARRA DE ESTADO EN LA NUBE
+       ======================================================================= */
+    .cloud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 99px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .cloud-status { display: inline-flex; align-items: center; gap: 6px; }
+    .cloud-dot { width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; }
+    .cloud-dot.online { background: #10B981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.7); }
+
+    /* =======================================================================
+       4. PUERTA DE ACCESO ANTI-ROBO (SOLO ID REGISTRADO O ENLACE DIRECTO)
+       ======================================================================= */
+    .gate-hero { text-align: center; padding: 12px 0 18px; }
+    .gate-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 99px;
+      background: rgba(var(--c1-rgb), 0.14); border: 1px solid rgba(var(--c1-rgb), 0.35);
+      color: var(--c1); font-size: 11px; font-weight: 800; margin-bottom: 10px;
+    }
+    .gate-title { font-family: var(--font-display); font-size: 25px; font-weight: 800; letter-spacing: -0.02em; }
+    .gate-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
+
+    /* =======================================================================
+       5. CONFIGURADOR DE BARBERÍA (SOLO DENTRO DE BARBERÍA EXISTENTE)
+       ======================================================================= */
+    .setup-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+    .setup-title { font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+    .setup-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .mini-pass {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 90% 14%, rgba(var(--c2-rgb), 0.24), transparent 46%),
+        radial-gradient(circle at 12% 92%, rgba(var(--c3-rgb), 0.20), transparent 48%),
+        var(--pass-bg);
+      border: 1px solid rgba(var(--c1-rgb), 0.45);
+      border-radius: 20px; padding: 16px; margin-bottom: 14px;
+      color: #F8FAFC; box-shadow: var(--shadow-card);
+    }
+    .mini-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .mini-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mini-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      color: var(--c1-contrast); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .mini-name { font-family: var(--font-display); font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-city { font-size: 11px; color: #CBD5E1; }
+    .mini-chip {
+      font-size: 10px; font-weight: 800; color: var(--c3);
+      background: rgba(var(--c3-rgb), 0.16); border: 1px solid rgba(var(--c3-rgb), 0.4);
+      padding: 4px 10px; border-radius: 99px; flex-shrink: 0;
+    }
+    .mini-dots { display: flex; align-items: center; gap: 6px; }
+    .mini-dot { flex: 1; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.16); }
+    .mini-dot.on { background: linear-gradient(90deg, var(--c1), var(--c2)); }
+    .mini-dot.free { flex: 0 0 26px; background: var(--c3); box-shadow: 0 0 10px rgba(var(--c3-rgb), 0.7); }
+
+    .chips-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .chips-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .opt-btn {
+      padding: 10px 6px; border-radius: 12px;
+      background: var(--bg-input); border: 1px solid var(--border-strong);
+      color: var(--text-secondary); font-size: 12px; font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .opt-btn.active {
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      color: var(--c1-contrast); border-color: transparent;
+    }
+
+    .presets-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .preset-btn {
+      padding: 9px 10px; border-radius: 12px;
+      background: var(--bg-input); border: 1px solid var(--border-strong);
+      color: var(--text-secondary); font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .preset-btn.active { border-color: var(--c1); color: var(--text-primary); background: rgba(var(--c1-rgb), 0.14); }
+    .tri { display: inline-flex; align-items: center; }
+    .tri i { display: block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.35); margin-left: -3px; }
+    .tri i:first-child { margin-left: 0; }
+
+    .slots-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .slot {
+      background: var(--bg-input); border: 1px solid var(--border-strong);
+      border-radius: 13px; padding: 9px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .slot-lbl { font-size: 10px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; }
+    .picker-circle {
+      position: relative; width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.28); overflow: hidden; cursor: pointer;
+    }
+    .picker-circle input[type="color"] {
+      position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px);
+      opacity: 0; cursor: pointer;
+    }
+    .slot-hex-input {
+      width: 100%; text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px; padding: 4px 2px; border-radius: 8px;
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      color: var(--text-secondary); text-transform: uppercase; outline: none;
+    }
+
+    /* =======================================================================
+       6. APP PRINCIPAL (VISTA CLIENTE + MODO BARBERO)
+       ======================================================================= */
+    .app-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      color: var(--c1-contrast); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-family: var(--font-display); font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .head-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .trial-pill {
+      padding: 5px 9px; border-radius: 99px; font-size: 10px; font-weight: 800;
+      background: rgba(var(--c3-rgb), 0.14); border: 1px solid rgba(var(--c3-rgb), 0.35); color: var(--c3);
+    }
+
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
+      border-radius: 15px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+    .tab {
+      padding: 10px; border-radius: 11px; font-size: 13px; font-weight: 700; color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+    .tab.active { background: linear-gradient(135deg, var(--c1), var(--c2)); color: var(--c1-contrast); }
+
+    /* Vista Cliente: Black Card */
+    .phone-wrap { position: relative; margin-bottom: 10px; }
+    .phone-prefix { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 700; color: var(--text-muted); }
+    .phone-input { padding-left: 50px; font-size: 15px; font-weight: 600; letter-spacing: 0.04em; }
+
+    .black-card {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 92% 10%, rgba(var(--c2-rgb), 0.22), transparent 48%),
+        radial-gradient(circle at 12% 95%, rgba(var(--c3-rgb), 0.18), transparent 50%),
+        var(--pass-bg);
+      border: 1px solid rgba(var(--c1-rgb), 0.45);
+      border-radius: 26px; padding: 20px; margin-top: 16px;
+      color: #F8FAFC; box-shadow: var(--shadow-card);
+    }
+    .bc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+    .bc-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c1); }
+    .bc-name { font-family: var(--font-display); font-size: 21px; font-weight: 800; margin-top: 2px; }
+    .bc-phone { font-size: 12px; color: #A1A1AA; }
+    .bc-badge {
+      background: rgba(var(--c2-rgb), 0.14); border: 1px solid rgba(var(--c2-rgb), 0.35);
+      border-radius: 12px; padding: 6px 10px; text-align: right;
+    }
+    .bc-badge span { display: block; font-size: 9px; text-transform: uppercase; color: #A1A1AA; font-weight: 700; }
+    .bc-badge strong { font-size: 14px; color: var(--c2); font-weight: 800; }
+
+    .prog-track { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin-bottom: 14px; }
+    .prog-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3)); transition: width 0.35s ease; }
+
+    .stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .stamp {
-      padding: 12px 6px; border-radius: 12px; text-align: center; font-size: 12px; font-weight: 800;
-      border: 1px dashed rgba(255,255,255,.22); color: #A1A1AA;
+      aspect-ratio: 1.15 / 1; border-radius: 14px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.03);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      color: #A1A1AA; font-size: 10px; font-weight: 700;
     }
-    .stamp.on { border-style: solid; border-color: var(--c1); background: rgba(var(--c1-rgb), .2); color: var(--c1); }
-    .stamp.ready { border-style: solid; border-color: var(--c3); background: var(--c3); color: #09090B; }
-    .shop-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding: 10px 12px; border-radius: 12px; background: var(--input); border: 1px solid var(--border); margin-top: 8px;
+    .stamp.filled { border-style: solid; border-color: rgba(var(--c1-rgb), 0.7); background: rgba(var(--c1-rgb), 0.18); color: var(--c1); }
+    .stamp.final { border-color: rgba(var(--c3-rgb), 0.65); color: var(--c3); }
+    .stamp.final.ready {
+      border-style: solid; border-color: var(--c3);
+      background: linear-gradient(135deg, var(--c3), var(--c1)); color: var(--c1-contrast);
+      animation: rewardPulse 2.2s infinite ease-in-out;
     }
-    .msg { font-size: 12.5px; font-weight: 700; color: #34D399; margin-top: 8px; min-height: 18px; }
-    .msg.err { color: #F87171; }
-    .qr-box { background: #fff; padding: 10px; border-radius: 12px; display: inline-block; margin-top: 8px; }
-    .qr-box img { max-width: 160px; max-height: 160px; display: block; }
+
+    .bc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .bc-btn {
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FAFAFA; font-size: 12px; font-weight: 700;
+    }
+    .bc-btn:hover { border-color: var(--c1); color: var(--c1); }
+    .history { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+    .history-row { display: flex; justify-content: space-between; font-size: 11px; color: #D4D4D8; }
+
+    /* Modo Barbero */
+    .trial-clock-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(var(--c1-rgb), 0.14), rgba(var(--c3-rgb), 0.10));
+      border: 1px solid rgba(var(--c3-rgb), 0.38); margin-bottom: 12px;
+    }
+    .trial-clock-banner.unstarted { background: var(--bg-card); border-color: var(--border-strong); }
+    .trial-clock-banner.active-lic { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.4); }
+    .trial-clock-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .trial-clock-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 800; color: var(--c3); letter-spacing: 0.04em; }
+    .trial-clock-banner.unstarted .trial-clock-time { color: var(--text-secondary); }
+    .trial-clock-banner.active-lic .trial-clock-time { color: #34D399; }
+
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 16px 0 8px; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border-strong); transition: all 0.15s ease; }
+    .pin-dot.on { background: var(--c1); border-color: var(--c1); transform: scale(1.12); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 260px; margin: 10px auto 0; }
+    .key { height: 54px; border-radius: 14px; background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--text-primary); font-size: 20px; font-weight: 700; }
+    .key:active { transform: scale(0.95); border-color: var(--c1); }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 10px 6px; text-align: center; }
+    .kpi-v { font-family: var(--font-display); font-size: 18px; font-weight: 800; }
+    .kpi-v.c1 { color: var(--c1); }
+    .kpi-v.c2 { color: var(--c2); }
+    .kpi-v.c3 { color: var(--c3); }
+    .kpi-l { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    .client-item { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+    .client-item.ready { border-color: var(--c3); }
+    .client-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .btn-add { padding: 8px 13px; border-radius: 10px; background: linear-gradient(135deg, var(--c1), var(--c2)); color: var(--c1-contrast); font-size: 12px; font-weight: 800; }
+    .btn-redeem { padding: 8px 13px; border-radius: 10px; background: var(--c3); color: var(--c1-contrast); font-size: 12px; font-weight: 800; }
+
+    /* =======================================================================
+       7. PANTALLA DE BLOQUEO REMOTO / PRUEBA VENCIDA
+       ======================================================================= */
     .lock-screen {
-      position: fixed; inset: 0; z-index: 90; background: rgba(9,9,11,.94); backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(9, 9, 11, 0.96); backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center; padding: 18px; overflow-y: auto;
+      color: #FAFAFA;
     }
     .lock-card {
-      width: 100%; max-width: 420px; background: var(--card); border: 1px solid rgba(var(--c1-rgb), .5);
-      border-radius: 22px; padding: 20px; text-align: center;
+      width: 100%; max-width: 416px;
+      background: #121215; border: 1px solid rgba(var(--c1-rgb), 0.45);
+      border-radius: 26px; padding: 22px 20px; text-align: center;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.85);
     }
-    .footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); padding-top: 8px; }
-    .link-btn { background: none; border: none; color: var(--c1); text-decoration: underline; font-weight: 700; cursor: pointer; }
+    .lock-phone {
+      display: block; margin: 10px 0 8px;
+      font-family: var(--font-display); font-size: 24px; font-weight: 800;
+      color: var(--c1); letter-spacing: 0.04em; text-decoration: none;
+    }
+    .lock-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .lock-link {
+      padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      text-decoration: none; color: #FAFAFA;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .lock-id-box {
+      background: #09090B; border: 1px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 12px; padding: 8px 12px; font-size: 11.5px; color: #D4D4D8;
+      margin-bottom: 10px;
+    }
+    .lock-id-box strong { color: var(--c3); font-family: ui-monospace, monospace; letter-spacing: 0.06em; }
+
+    .pay-box {
+      background: #0D0D10; border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px; padding: 12px; margin-bottom: 12px; text-align: left;
+    }
+    .pay-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .pay-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--c2); }
+    .pay-notes { font-size: 11.5px; color: #D4D4D8; line-height: 1.45; white-space: pre-line; }
+    .qr-preview {
+      margin-top: 10px; background: #FFFFFF; border-radius: 14px; padding: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .qr-preview img { max-width: 170px; max-height: 170px; border-radius: 8px; object-fit: contain; }
+
+    /* Footer y Modales */
+    .foot { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); }
+    .master-trigger { font-size: 11px; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+    .master-trigger:hover { color: var(--c1); }
+
+    .modal-bg { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { width: 100%; max-width: 448px; max-height: 92vh; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 22px; padding: 20px; color: var(--text-primary); }
+    .section-divider { border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 14px; }
+    .section-title { font-family: var(--font-display); font-size: 12.5px; font-weight: 800; color: var(--c1); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .shop-card {
+      background: var(--bg-input); border: 1px solid var(--border-strong);
+      border-radius: 16px; padding: 12px; margin-bottom: 10px;
+    }
+    .shop-card.is-current { border-color: var(--c1); box-shadow: 0 0 0 1px rgba(var(--c1-rgb), 0.35); }
+    .shop-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .status-tag { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 10px; font-weight: 800; }
+    .code-box {
+      background: var(--bg-elevated); border: 1px solid rgba(var(--c1-rgb), 0.45);
+      border-radius: 10px; padding: 7px 10px; font-family: ui-monospace, monospace;
+      font-size: 12px; font-weight: 800; color: var(--c1); letter-spacing: 0.06em;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 8px 0;
+    }
+    .shop-btns-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+    .toast-wrap { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 120; width: calc(100% - 32px); max-width: 380px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast { background: var(--bg-elevated); border: 1px solid var(--c1); color: var(--text-primary); padding: 12px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5); }
+
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 110; }
   </style>
 </head>
 <body data-theme="dark">
+  <canvas id="confetti"></canvas>
+
   <div class="shell">
-    <div class="topbar">
-      <div><span id="cloudDot" class="dot"></span><span id="cloudText">Conectando...</span></div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <span id="trialPill" class="pill hidden">3d prueba</span>
-        <span id="shopPill" style="font-family:monospace;color:var(--muted);">Sin barbería</span>
-      </div>
+    <!-- Barra superior de estado de nube -->
+    <div class="cloud-bar">
+      <span class="cloud-status">
+        <span id="cloud-dot" class="cloud-dot"></span>
+        <span id="cloud-text">Modo Local de Respaldo</span>
+      </span>
+      <span id="active-shop-pill" style="color:var(--text-muted);font-family:monospace;">Sin barbería</span>
     </div>
 
-    <!-- PUERTA DE ACCESO A BARBERÍA -->
-    <section id="gateView" class="card">
-      <h1 style="font-size:22px;">BarberClub Pro</h1>
-      <p style="color:var(--muted);font-size:13px;margin-top:4px;">Ingresa el ID de tu barbería registrada para abrir su tarjeta y panel.</p>
-      <label class="label" for="gateShopInput">ID de barbería</label>
-      <input id="gateShopInput" class="input" placeholder="Ej. BARB-104" style="text-transform:uppercase;font-weight:800;" />
-      <button id="gateEnterBtn" class="btn btn-gold" type="button">Entrar a la barbería</button>
-      <div id="gateMsg" class="msg err"></div>
-    </section>
-
-    <!-- APP PRINCIPAL DE LA BARBERÍA -->
-    <section id="appView" class="hidden">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-          <div>
-            <h2 id="appTitle" style="font-size:20px;">Barbería</h2>
-            <div id="appSub" style="font-size:12px;color:var(--muted);">Yopal, Casanare</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button id="openEditorBtn" class="btn-ghost" style="padding:8px 10px;border-radius:10px;font-weight:700;" type="button">Editar página</button>
-            <button id="changeShopBtn" class="btn-ghost" style="padding:8px 10px;border-radius:10px;font-weight:700;" type="button">Cambiar ID</button>
-          </div>
-        </div>
-
-        <!-- CUENTA REGRESIVA PRUEBA GRATUITA 3 DÍAS -->
-        <div id="trialBanner" class="trial-banner">
-          <div>
-            <div id="trialLabel" style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted);">Prueba gratuita (3 días)</div>
-            <div id="trialSub" style="font-size:12px;color:var(--text);">Tiempo restante de acceso</div>
-          </div>
-          <div id="trialClock" class="clock">03d 00:00:00</div>
-        </div>
-
-        <div class="tabs">
-          <button id="tabClient" class="tab active" type="button">Vista Cliente</button>
-          <button id="tabBarber" class="tab" type="button">Modo Barbero</button>
-        </div>
-
-        <!-- VISTA CLIENTE -->
-        <div id="clientView" style="margin-top:14px;">
-          <label class="label" for="clientPhone">Celular del cliente</label>
-          <div class="row">
-            <input id="clientName" class="input" placeholder="Nombre (opcional)" />
-            <input id="clientPhone" class="input" placeholder="3001234567" inputmode="tel" />
-          </div>
-          <button id="lookupClientBtn" class="btn btn-gold" type="button">Consultar tarjeta</button>
-
-          <div id="passCard" class="pass-card hidden" style="margin-top:14px;">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-              <div>
-                <div style="font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--c1);">TARJETA VIP</div>
-                <div id="pcName" style="font-size:20px;font-weight:800;">Cliente</div>
-                <div id="pcPhone" style="font-size:12px;color:#A1A1AA;"></div>
-              </div>
-              <div style="text-align:right;">
-                <div style="font-size:10px;color:#A1A1AA;">CORTES</div>
-                <div id="pcCount" style="font-size:18px;font-weight:800;color:var(--c1);">0 / 5</div>
-              </div>
-            </div>
-            <div class="bar"><i id="pcBar" style="width:0%;"></i></div>
-            <div id="pcStamps" class="stamps"></div>
-            <div id="pcRewardText" style="font-size:12px;color:#E4E4E7;"></div>
-          </div>
-        </div>
-
-        <!-- MODO BARBERO CON CONTRASEÑA / PIN -->
-        <div id="barberView" class="hidden" style="margin-top:14px;">
-          <div id="barberLockBox" class="card" style="background:var(--elev);">
-            <h3 style="font-size:15px;">Contraseña / PIN del barbero</h3>
-            <p style="font-size:12px;color:var(--muted);margin-top:4px;">Ingresa el PIN de esta barbería para sumar sellos o canjear premios.</p>
-            <input id="barberPinInput" class="input" type="password" placeholder="PIN del barbero (por defecto 1234)" style="margin-top:10px;" />
-            <button id="barberUnlockBtn" class="btn btn-gold" type="button">Desbloquear Modo Barbero</button>
-            <div id="barberLockMsg" class="msg err"></div>
-          </div>
-
-          <div id="barberPanelBox" class="hidden">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span style="font-size:12px;font-weight:800;color:#34D399;">Modo Barbero desbloqueado</span>
-              <button id="barberLockBtn" class="link-btn" type="button">Bloquear</button>
-            </div>
-            <div class="row">
-              <input id="barberPhoneInput" class="input" placeholder="Celular cliente" inputmode="tel" />
-              <input id="barberNameInput" class="input" placeholder="Nombre cliente" />
-            </div>
-            <div class="row" style="margin-top:8px;">
-              <button id="addStampBtn" class="btn btn-gold" style="margin-top:0;" type="button">+1 Corte / Sello</button>
-              <button id="redeemBtn" class="btn btn-ghost" style="margin-top:0;" type="button">Canjear Premio</button>
-            </div>
-            <div id="barberMsg" class="msg"></div>
-            <div id="clientsList" style="margin-top:12px;"></div>
-          </div>
-        </div>
+    <!-- =====================================================================
+         1. PUERTA DE ACCESO ANTI-ROBO (SOLO BARBERÍAS AUTORIZADAS)
+         ===================================================================== -->
+    <main id="view-gate" class="fade-in">
+      <div class="gate-hero">
+        <div class="gate-badge">Acceso Protegido · BarberClub Pro</div>
+        <h1 class="gate-title">Ingresa a tu Barbería</h1>
+        <p class="gate-sub">
+          Solo las barberías registradas por el administrador pueden operar en la plataforma.
+        </p>
       </div>
 
-      <!-- EDITOR DE LA PÁGINA DE LA BARBERÍA -->
-      <section id="editorView" class="card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3 style="font-size:17px;">Editar página de la barbería</h3>
-          <button id="closeEditorBtn" class="link-btn" type="button">Cerrar</button>
+      <form id="gate-form" class="card">
+        <div class="form-group">
+          <label class="label" for="gate-shop-id">ID de Barbería asignado</label>
+          <input id="gate-shop-id" class="input" type="text" required placeholder="Ej. BARB-101" style="text-transform:uppercase;font-weight:800;letter-spacing:0.08em;text-align:center;" />
         </div>
+        <button type="submit" class="btn-primary">Entrar a la Barbería</button>
+        <div id="gate-error" style="font-size:12px;color:#F87171;margin-top:10px;text-align:center;line-height:1.45;"></div>
+      </form>
 
-        <label class="label" for="edName">Nombre de la barbería</label>
-        <input id="edName" class="input" />
+      <div class="card" style="margin-top:14px;text-align:center;">
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+          ¿Aún no tienes tu barbería registrada o quieres tu prueba gratuita de 3 días?
+        </p>
+        <a id="gate-wa-link" class="btn-ghost" href="https://wa.me/573219456115" target="_blank" rel="noopener" style="width:100%;padding:10px;text-decoration:none;">
+          Contactar Administrador · 321 945 6115
+        </a>
+      </div>
+    </main>
 
-        <div class="row">
-          <div>
-            <label class="label" for="edCity">Ciudad / Barrio</label>
-            <input id="edCity" class="input" />
-          </div>
-          <div>
-            <label class="label" for="edReward">Premio</label>
-            <input id="edReward" class="input" />
-          </div>
+    <!-- =====================================================================
+         2. PERSONALIZADOR DE LA BARBERÍA ACTIVA (NO CREA BARBERÍAS NUEVAS)
+         ===================================================================== -->
+    <section id="view-setup" class="hidden fade-in">
+      <div class="setup-head">
+        <div>
+          <h2 class="setup-title">Personalizar Barbería</h2>
+          <p id="setup-id-label" class="setup-sub">Editando BARB-101</p>
         </div>
+        <button id="btn-cancel-setup" type="button" class="btn-ghost">Volver</button>
+      </div>
 
-        <div class="row">
-          <div>
-            <label class="label" for="edGoal">Meta de cortes</label>
-            <select id="edGoal">
-              <option value="5">5 cortes</option>
-              <option value="6">6 cortes</option>
-              <option value="8">8 cortes</option>
-              <option value="10">10 cortes</option>
-            </select>
+      <section class="mini-pass">
+        <div class="mini-top">
+          <div class="mini-brand">
+            <div class="mini-logo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" />
+                <line x1="20" y1="4" x2="8.12" y2="15.88" />
+                <line x1="14.47" y1="14.48" x2="20" y2="20" />
+              </svg>
+            </div>
+            <div>
+              <div id="prev-name" class="mini-name">BarberClub Pro</div>
+              <div id="prev-sub" class="mini-city">Yopal, Casanare</div>
+            </div>
           </div>
-          <div>
-            <label class="label" for="edTheme">Tema</label>
-            <select id="edTheme">
-              <option value="dark">Oscuro Lujo</option>
-              <option value="light">Claro Limpio</option>
-            </select>
-          </div>
+          <span id="prev-chip" class="mini-chip">5 + 1 Corte Gratis</span>
         </div>
-
-        <label class="label" for="edBarberPin">Contraseña / PIN del barbero</label>
-        <input id="edBarberPin" class="input" type="text" placeholder="Ej. 1234" />
-
-        <label class="label">3 Colores característicos</label>
-        <div class="row-3">
-          <input id="edC1" class="input" type="color" value="#D4AF37" style="height:44px;padding:4px;" />
-          <input id="edC2" class="input" type="color" value="#E5E7EB" style="height:44px;padding:4px;" />
-          <input id="edC3" class="input" type="color" value="#F59E0B" style="height:44px;padding:4px;" />
-        </div>
-
-        <label class="label" for="edPhone">Teléfono / WhatsApp</label>
-        <input id="edPhone" class="input" />
-
-        <label class="label" for="edNotes">Notas de cobro / Nequi</label>
-        <textarea id="edNotes" class="textarea"></textarea>
-
-        <label class="label" for="edQrFile">Subir imagen QR de pago</label>
-        <input id="edQrFile" class="input" type="file" accept="image/*" />
-        <div id="edQrPreview" class="qr-box hidden"><img id="edQrImg" alt="QR" /></div>
-
-        <button id="saveShopEditorBtn" class="btn btn-gold" type="button">Guardar cambios de la barbería</button>
-        <div id="editorMsg" class="msg"></div>
+        <div id="prev-dots" class="mini-dots"></div>
       </section>
-    </section>
 
-    <!-- PANEL DESARROLLADOR -->
-    <section id="devModal" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="font-size:17px;">Panel Desarrollador</h3>
-        <button id="closeDevBtn" class="link-btn" type="button">Cerrar</button>
-      </div>
-
-      <div id="devLoginBox">
-        <label class="label" for="devPassInput">Clave maestra</label>
-        <input id="devPassInput" class="input" type="password" autocomplete="off" />
-        <button id="devLoginBtn" class="btn btn-gold" type="button">Entrar al panel</button>
-      </div>
-
-      <div id="devAdminBox" class="hidden">
-        <label class="label" for="newShopId">Crear o abrir barbería (prueba gratuita de 3 días)</label>
-        <div class="row">
-          <input id="newShopId" class="input" placeholder="ID (ej. BARB-104)" style="text-transform:uppercase;" />
-          <input id="newShopName" class="input" placeholder="Nombre (ej. Barbería 104)" />
+      <form id="setup-form" class="card">
+        <div class="form-group">
+          <label class="label" for="cfg-name">Nombre de la barbería</label>
+          <input id="cfg-name" class="input" type="text" required maxlength="32" />
         </div>
-        <button id="createShopBtn" class="btn btn-gold" type="button">Guardar barbería en Firestore</button>
 
-        <label class="label" for="newMasterPass">Actualizar clave maestra en la nube</label>
-        <input id="newMasterPass" class="input" type="password" placeholder="Nueva clave maestra" autocomplete="off" />
-        <button id="updatePassBtn" class="btn btn-ghost" type="button">Actualizar clave maestra</button>
+        <div class="form-row form-group">
+          <div>
+            <label class="label" for="cfg-sub">Ciudad / Barrio</label>
+            <input id="cfg-sub" class="input" type="text" maxlength="32" />
+          </div>
+          <div>
+            <label class="label" for="cfg-reward">Premio</label>
+            <input id="cfg-reward" class="input" type="text" maxlength="24" />
+          </div>
+        </div>
 
-        <div id="devShopsList" style="margin-top:12px;"></div>
-        <button id="devLogoutBtn" class="btn btn-danger" type="button">Cerrar sesión de desarrollador</button>
-      </div>
-      <div id="devMsg" class="msg"></div>
+        <div class="form-group">
+          <label class="label">Meta de cortes (el siguiente es gratis)</label>
+          <div id="cfg-goals" class="chips-4">
+            <button type="button" class="opt-btn" data-goal="5">5</button>
+            <button type="button" class="opt-btn" data-goal="6">6</button>
+            <button type="button" class="opt-btn" data-goal="8">8</button>
+            <button type="button" class="opt-btn" data-goal="10">10</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Tema de fondo</label>
+          <div class="chips-2">
+            <button type="button" id="btn-theme-dark" class="opt-btn">Oscuro Lujo</button>
+            <button type="button" id="btn-theme-light" class="opt-btn">Claro Limpio</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Colores característicos (hasta 3)</label>
+          <div id="color-presets" class="presets-2">
+            <button type="button" class="preset-btn" data-tri="#D4AF37,#E5E7EB,#F59E0B">
+              <span>Luxury Dorado</span>
+              <span class="tri"><i style="background:#D4AF37"></i><i style="background:#E5E7EB"></i><i style="background:#F59E0B"></i></span>
+            </button>
+            <button type="button" class="preset-btn" data-tri="#DC2626,#2563EB,#F8FAFC">
+              <span>Barbería Clásica</span>
+              <span class="tri"><i style="background:#DC2626"></i><i style="background:#2563EB"></i><i style="background:#F8FAFC"></i></span>
+            </button>
+            <button type="button" class="preset-btn" data-tri="#10B981,#A3E635,#38BDF8">
+              <span>Urbano Esmeralda</span>
+              <span class="tri"><i style="background:#10B981"></i><i style="background:#A3E635"></i><i style="background:#38BDF8"></i></span>
+            </button>
+            <button type="button" class="preset-btn" data-tri="#8B5CF6,#EC4899,#FBBF24">
+              <span>Real Violeta</span>
+              <span class="tri"><i style="background:#8B5CF6"></i><i style="background:#EC4899"></i><i style="background:#FBBF24"></i></span>
+            </button>
+          </div>
+
+          <div class="slots-3">
+            <div class="slot">
+              <span class="slot-lbl">Principal</span>
+              <label class="picker-circle" id="swatch-1"><input id="pick-1" type="color" /></label>
+              <input id="hex-1" class="slot-hex-input" type="text" maxlength="7" value="#D4AF37" />
+            </div>
+            <div class="slot">
+              <span class="slot-lbl">Secundario</span>
+              <label class="picker-circle" id="swatch-2"><input id="pick-2" type="color" /></label>
+              <input id="hex-2" class="slot-hex-input" type="text" maxlength="7" value="#E5E7EB" />
+            </div>
+            <div class="slot">
+              <span class="slot-lbl">Acento</span>
+              <label class="picker-circle" id="swatch-3"><input id="pick-3" type="color" /></label>
+              <input id="hex-3" class="slot-hex-input" type="text" maxlength="7" value="#F59E0B" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="cfg-pin">PIN del barbero (4 dígitos)</label>
+          <input id="cfg-pin" class="input" type="text" inputmode="numeric" maxlength="4" style="text-align:center;font-weight:800;letter-spacing:0.35em;" />
+        </div>
+
+        <button type="submit" class="btn-primary">Guardar Cambios en la Nube</button>
+      </form>
     </section>
 
-    <footer class="footer">
-      <span>BarberClub Pro · Yopal</span>
-      <button id="openDevBtn" class="link-btn" type="button">Panel Desarrollador</button>
+    <!-- =====================================================================
+         3. APLICACIÓN PRINCIPAL (VISTA CLIENTE + MODO BARBERO)
+         ===================================================================== -->
+    <div id="view-app" class="hidden fade-in">
+      <header class="app-head">
+        <div class="brand-left">
+          <div class="brand-logo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" />
+              <line x1="20" y1="4" x2="8.12" y2="15.88" />
+              <line x1="14.47" y1="14.48" x2="20" y2="20" />
+            </svg>
+          </div>
+          <div>
+            <div id="hdr-name" class="brand-title">BarberClub Pro</div>
+            <div id="hdr-sub" class="brand-sub">Yopal, Casanare</div>
+          </div>
+        </div>
+        <div class="head-actions">
+          <span id="trial-pill" class="trial-pill">Sin iniciar</span>
+          <button id="btn-switch-gate" type="button" class="btn-ghost">Salir</button>
+        </div>
+      </header>
+
+      <nav class="tabs">
+        <button id="tab-client" type="button" class="tab active">Vista Cliente</button>
+        <button id="tab-barber" type="button" class="tab">Modo Barbero</button>
+      </nav>
+
+      <!-- TAB 1: VISTA CLIENTE (SOLO LECTURA) -->
+      <section id="view-client">
+        <div class="card">
+          <h2 style="font-size:16px;font-weight:800;margin-bottom:4px;">Consulta tu tarjeta</h2>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+            Escribe tu número de celular para ver tus cortes acumulados en tiempo real.
+          </p>
+          <form id="search-form">
+            <div class="phone-wrap">
+              <span class="phone-prefix">+57</span>
+              <input id="client-phone" class="input phone-input" type="tel" inputmode="numeric" maxlength="10" placeholder="3115551234" />
+            </div>
+            <button type="submit" class="btn-primary">Ver mis cortes</button>
+          </form>
+        </div>
+        <div id="client-card-wrap"></div>
+      </section>
+
+      <!-- TAB 2: MODO BARBERO (PROTEGIDO CON PIN) -->
+      <section id="view-barber" class="hidden">
+        <div id="barber-trial-clock" class="trial-clock-banner unstarted">
+          <div>
+            <div class="trial-clock-label">Estado de Prueba Gratuita</div>
+            <div id="barber-clock-sub" style="font-size:11px;color:var(--text-muted);">Activada por el administrador</div>
+          </div>
+          <div id="barber-clock-value" class="trial-clock-time">Prueba sin iniciar</div>
+        </div>
+
+        <div id="barber-lock" class="card" style="text-align:center;">
+          <h2 style="font-size:18px;font-weight:800;">Panel del Barbero</h2>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+            Ingresa el PIN de 4 dígitos de tu barbería
+          </p>
+          <div id="pin-dots" class="pin-dots">
+            <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+          </div>
+          <div id="pin-msg" style="font-size:12px;color:#F87171;min-height:18px;"></div>
+          <div class="keypad">
+            <button type="button" class="key" data-k="1">1</button>
+            <button type="button" class="key" data-k="2">2</button>
+            <button type="button" class="key" data-k="3">3</button>
+            <button type="button" class="key" data-k="4">4</button>
+            <button type="button" class="key" data-k="5">5</button>
+            <button type="button" class="key" data-k="6">6</button>
+            <button type="button" class="key" data-k="7">7</button>
+            <button type="button" class="key" data-k="8">8</button>
+            <button type="button" class="key" data-k="9">9</button>
+            <button type="button" class="key" data-k="clear" style="font-size:12px;">Limpiar</button>
+            <button type="button" class="key" data-k="0">0</button>
+            <button type="button" class="key" data-k="back" style="font-size:14px;">⌫</button>
+          </div>
+        </div>
+
+        <div id="barber-panel" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:14.5px;">Gestión de Clientes</strong>
+            <div style="display:flex;gap:6px;">
+              <button id="btn-customize" type="button" class="btn-ghost">Diseño / PIN</button>
+              <button id="btn-open-new-client" type="button" class="btn-ghost">+ Cliente</button>
+              <button id="btn-lock-barber" type="button" class="btn-ghost">Bloquear</button>
+            </div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><div id="kpi-c" class="kpi-v">0</div><div class="kpi-l">Clientes</div></div>
+            <div class="kpi"><div id="kpi-t" class="kpi-v c1">0</div><div class="kpi-l">Cortes</div></div>
+            <div class="kpi"><div id="kpi-r" class="kpi-v c3">0</div><div class="kpi-l">Listos</div></div>
+            <div class="kpi"><div id="kpi-d" class="kpi-v c2">0</div><div class="kpi-l">Canjes</div></div>
+          </div>
+
+          <input id="barber-search" class="input" type="text" placeholder="Buscar por nombre o celular..." style="margin-bottom:12px;" />
+          <div id="barber-list"></div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span id="foot-shop">BarberClub Pro · Yopal</span>
+        <button id="btn-open-master" type="button" class="master-trigger">Panel Desarrollador</button>
+      </footer>
+    </div>
+
+    <footer id="gate-foot" class="foot">
+      <span>BarberClub Pro · SaaS Yopal</span>
+      <button id="btn-gate-master" type="button" class="master-trigger">Panel Desarrollador</button>
     </footer>
   </div>
 
-  <!-- BLOQUEO POR PRUEBA VENCIDA O SUSPENSIÓN -->
-  <div id="lockScreen" class="lock-screen hidden">
+  <!-- =====================================================================
+       4. PANTALLA DE BLOQUEO REMOTO / PRUEBA VENCIDA
+       ===================================================================== -->
+  <div id="lock-screen" class="lock-screen hidden">
     <div class="lock-card">
-      <div style="font-size:11px;font-weight:800;color:var(--c3);text-transform:uppercase;">Acceso pausado</div>
-      <h2 id="lockTitle" style="font-size:21px;margin-top:6px;">Prueba gratuita de 3 días finalizada</h2>
-      <p id="lockDesc" style="font-size:13px;color:var(--muted);margin-top:6px;">
-        Contacta al administrador para activar tu licencia o sumar días.
+      <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--c3);">
+        Licencia Pausada
+      </div>
+      <h2 style="font-family:var(--font-display);font-size:21px;font-weight:800;margin-top:5px;">
+        Prueba de 3 días finalizada
+      </h2>
+      <p id="lock-owner-brand" style="font-size:12px;color:#A1A1AA;margin-top:4px;">
+        Soporte y cobros · BarberClub Pro Yopal
       </p>
-      <div id="lockPayNotes" class="card" style="margin-top:12px;text-align:left;font-size:12.5px;white-space:pre-line;"></div>
-      <div id="lockQrBox" class="qr-box hidden"><img id="lockQrImg" alt="QR de pago" /></div>
-      <button id="lockOpenDevBtn" class="btn btn-gold" type="button">Activar desde Panel Desarrollador</button>
-      <button id="lockChangeShopBtn" class="btn btn-ghost" type="button">Cambiar ID de barbería</button>
+
+      <a id="lock-phone-link" class="lock-phone" href="tel:3219456115">321 945 6115</a>
+      <div class="lock-links">
+        <a id="lock-call-btn" class="lock-link" href="tel:3219456115">Llamar ahora</a>
+        <a id="wa-link" class="lock-link" href="https://wa.me/573219456115" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+
+      <div class="pay-box">
+        <div class="pay-header">
+          <span class="pay-title">Métodos de pago / Nequi</span>
+          <span style="font-size:10px;color:#A1A1AA;">Escanea para renovar</span>
+        </div>
+        <div id="lock-pay-notes" class="pay-notes">Nequi / Transferencia directa. Envía el comprobante por WhatsApp.</div>
+        <div id="lock-qr-container" class="qr-preview"></div>
+      </div>
+
+      <div class="lock-id-box">
+        ID de barbería: <strong id="lock-shop-id">BARB-101</strong>
+      </div>
+
+      <form id="unlock-form">
+        <input id="unlock-code" class="input" type="text" required placeholder="Código de activación (Ej. BCP-XXXXXX)" style="text-align:center;font-weight:800;letter-spacing:0.1em;margin-bottom:10px;background:#09090B;color:#FAFAFA;" />
+        <button type="submit" class="btn-primary">Desbloquear</button>
+      </form>
+      <div id="unlock-msg" style="font-size:12px;color:#F87171;min-height:18px;margin-top:8px;"></div>
+
+      <div style="margin-top:12px;">
+        <button id="btn-lock-master" type="button" class="master-trigger" style="color:#A1A1AA;">Acceso Desarrollador / Admin</button>
+      </div>
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getFirestore, doc, collection, setDoc, updateDoc, deleteDoc, onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- =====================================================================
+       5. MODAL QR DE CONSULTA CLIENTE
+       ===================================================================== -->
+  <div id="qr-modal" class="modal-bg hidden">
+    <div class="modal-box" style="text-align:center;">
+      <h3 id="qr-title" style="font-size:17px;font-weight:800;margin-bottom:4px;">Pase QR</h3>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Escanea para abrir la tarjeta de esta barbería.</p>
+      <div id="qr-box" style="background:#FFFFFF;padding:12px;border-radius:16px;display:inline-block;margin-bottom:14px;"></div>
+      <button id="qr-close" type="button" class="btn-primary">Cerrar</button>
+    </div>
+  </div>
 
-    const firebaseConfig = {
+  <!-- =====================================================================
+       6. MODAL NUEVO CLIENTE
+       ===================================================================== -->
+  <div id="new-client-modal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 style="font-size:17px;font-weight:800;margin-bottom:12px;">Registrar Nuevo Cliente</h3>
+      <form id="new-client-form">
+        <div class="form-group">
+          <label class="label" for="nc-name">Nombre</label>
+          <input id="nc-name" class="input" type="text" required placeholder="Ej. Andrés G." />
+        </div>
+        <div class="form-group">
+          <label class="label" for="nc-phone">Celular (10 dígitos)</label>
+          <input id="nc-phone" class="input" type="tel" inputmode="numeric" required maxlength="10" placeholder="3151234567" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" id="nc-cancel" class="btn-ghost" style="justify-content:center;padding:12px;">Cancelar</button>
+          <button type="submit" class="btn-primary" style="padding:12px;">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       7. PANEL DESARROLLADOR / MAESTRO (NUBE + CONTROL REMOTO TOTAL)
+       ===================================================================== -->
+  <div id="master-modal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:17px;font-weight:800;">Panel Desarrollador / Admin</h3>
+          <p style="font-size:11px;color:var(--text-muted);">Control remoto en la nube, cobros y barberías ilimitadas</p>
+        </div>
+        <button id="master-close" type="button" class="btn-ghost">Cerrar</button>
+      </div>
+
+      <!-- Pantalla de login del Panel Desarrollador -->
+      <div id="master-auth">
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+          Ingresa tu clave maestra (por defecto <strong>2026</strong>).
+        </p>
+        <form id="master-auth-form">
+          <input id="master-pass-input" class="input" type="password" required placeholder="Clave maestra" autocomplete="current-password" style="margin-bottom:10px;" />
+          <button type="submit" class="btn-primary">Ingresar</button>
+        </form>
+        <div id="master-auth-msg" style="font-size:12px;color:#F87171;min-height:18px;margin-top:8px;"></div>
+      </div>
+
+      <!-- Contenido del Panel Desarrollador -->
+      <div id="master-body" class="hidden">
+        <!-- Conexión Firebase en la nube -->
+        <div class="section-title">Conexión Base de Datos (Firebase Nube)</div>
+        <div style="background:var(--bg-input);border:1px solid var(--border-strong);border-radius:14px;padding:12px;margin-bottom:12px;">
+          <p style="font-size:11.5px;color:var(--text-secondary);line-height:1.45;margin-bottom:8px;">
+            Pega aquí el objeto JSON <code>firebaseConfig</code> de tu proyecto gratuito de Firebase (Firestore en modo prueba) para sincronizar todos los celulares en tiempo real.
+          </p>
+          <textarea id="fb-config-input" class="textarea" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' style="font-family:monospace;font-size:11px;"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button id="btn-save-fb-config" type="button" class="btn-primary" style="padding:9px;font-size:12px;">Conectar Firebase</button>
+            <button id="btn-clear-fb-config" type="button" class="btn-ghost btn-danger" style="padding:9px;font-size:11px;">Desconectar</button>
+          </div>
+        </div>
+
+        <!-- Datos de cobro del desarrollador -->
+        <div class="section-divider">
+          <div class="section-title">Datos del Dueño y Cobro</div>
+          <form id="owner-settings-form">
+            <div class="form-row form-group">
+              <div>
+                <label class="label" for="own-brand">Marca / Admin</label>
+                <input id="own-brand" class="input" type="text" required placeholder="BarberClub Yopal" />
+              </div>
+              <div>
+                <label class="label" for="own-phone">Teléfono de cobro</label>
+                <input id="own-phone" class="input" type="tel" required placeholder="3219456115" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="label" for="own-notes">Métodos de pago / Instrucciones</label>
+              <textarea id="own-notes" class="textarea" placeholder="Nequi 3219456115 · Daviplata · Bancolombia..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="label" for="own-qr-file">QR Nequi / Pago (Imagen JPG/PNG/WEBP)</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input id="own-qr-file" class="input" type="file" accept="image/*" style="padding:8px;font-size:12px;" />
+                <button id="btn-clear-qr" type="button" class="btn-ghost" style="white-space:nowrap;">Quitar QR</button>
+              </div>
+              <div id="master-qr-preview" class="qr-preview" style="margin-top:8px;"></div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="padding:11px;">Guardar datos de cobro</button>
+          </form>
+        </div>
+
+        <!-- Gestor ilimitado de barberías -->
+        <div class="section-divider">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+            <div class="section-title" style="margin:0;">Licencias (<span id="master-shop-count">0</span> Barberías)</div>
+            <span id="master-cycle-badge" style="font-size:11px;color:var(--text-muted);font-family:monospace;"></span>
+          </div>
+          <button id="btn-add-shop" type="button" class="btn-primary" style="padding:10px 14px;font-size:12.5px;margin-bottom:12px;">
+            + Agregar nueva barbería
+          </button>
+          <div id="master-shops-list"></div>
+        </div>
+
+        <!-- Seguridad / Clave Maestra -->
+        <div class="section-divider">
+          <div class="section-title">Seguridad del Panel Desarrollador</div>
+          <form id="master-pass-form">
+            <label class="label" for="m-new-pass">Cambiar clave maestra</label>
+            <div style="display:flex;gap:8px;">
+              <input id="m-new-pass" class="input" type="text" minlength="4" maxlength="20" placeholder="Nueva clave (mín. 4)" />
+              <button type="submit" class="btn-ghost" style="white-space:nowrap;">Actualizar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <!-- Firebase Compat SDK (Firestore en tiempo real) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    /* =========================================================================
+       CONFIGURACIÓN DE FIREBASE (CONECTADO A BARBERCLUB-YOPAL)
+       ========================================================================= */
+    const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAu3HdbGI5P_XHAm-eWK5-EldySik0-SLI",
       authDomain: "barberclub-yopal.firebaseapp.com",
       projectId: "barberclub-yopal",
@@ -360,517 +973,1252 @@
       measurementId: "G-HTR0CT754M"
     };
 
-    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    const TRIAL_DAYS = 3;
+    const DAY_MS = 86400000;
+    const TRIAL_DURATION_MS = TRIAL_DAYS * DAY_MS;
+    const KEY_LOCAL_FALLBACK = 'bcp_cloud_fallback_v1';
+    const KEY_FB_CONFIG = 'bcp_firebase_cfg_v1';
+    const KEY_ACTIVE_SHOP = 'bcp_active_shop_id_v1';
 
-    const hexToRgb = (hex) => {
-      const clean = (hex || "#D4AF37").replace("#", "");
-      const n = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
-      return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+    let db = null;
+    let isCloudConnected = false;
+    let unsubOwner = null;
+    let unsubShops = null;
+    let unsubClients = null;
+    let countdownTimer = null;
+
+    const DEFAULT_OWNER = {
+      brandName: 'BarberClub Yopal',
+      phone: '3219456115',
+      paymentNotes: 'Nequi / Transferencia directa. Envía el comprobante por WhatsApp para recibir tu código.',
+      qrDataUrl: '',
+      masterPass: '2026'
     };
 
-    const applyTheme = (shop) => {
-      const c1 = shop?.colors?.[0] || "#D4AF37";
-      const c2 = shop?.colors?.[1] || "#E5E7EB";
-      const c3 = shop?.colors?.[2] || "#F59E0B";
-      document.documentElement.style.setProperty("--c1", c1);
-      document.documentElement.style.setProperty("--c1-rgb", hexToRgb(c1));
-      document.documentElement.style.setProperty("--c2", c2);
-      document.documentElement.style.setProperty("--c2-rgb", hexToRgb(c2));
-      document.documentElement.style.setProperty("--c3", c3);
-      document.documentElement.style.setProperty("--c3-rgb", hexToRgb(c3));
-      document.body.setAttribute("data-theme", shop?.theme === "light" ? "light" : "dark");
-    };
+    const INITIAL_SHOPS = [
+      { id: 'BARB-101', name: 'Barbería Estilo Real', subtitle: 'Yopal, Casanare', reward: '1 Corte Gratis', goal: 5, theme: 'dark', c1: '#D4AF37', c2: '#E5E7EB', c3: '#F59E0B', pin: '1234', trialStart: null, status: 'unstarted', activeCycle: '', customCode: '' },
+      { id: 'BARB-102', name: 'Corte Urbano Casanare', subtitle: 'Comuna 3, Yopal', reward: '1 Corte Gratis', goal: 6, theme: 'dark', c1: '#10B981', c2: '#A3E635', c3: '#38BDF8', pin: '1234', trialStart: null, status: 'unstarted', activeCycle: '', customCode: '' }
+    ];
 
-    let masterPass = "";
-    let devConfig = {};
-    let devUnlocked = false;
+    let ownerData = { ...DEFAULT_OWNER };
+    let shopsList = [];
+    let currentShopId = '';
+    let currentClients = [];
+    let draft = null;
     let barberUnlocked = false;
-    let currentShopId = sessionStorage.getItem("bc_active_shop") || "";
-    let unsubShop = null;
-    let currentShopData = null;
-    let qrTempDataUrl = "";
+    let masterUnlocked = false;
+    let pinBuf = '';
+    let activePhone = '';
 
-    const cloudDot = document.getElementById("cloudDot");
-    const cloudText = document.getElementById("cloudText");
-    const shopPill = document.getElementById("shopPill");
-    const trialPill = document.getElementById("trialPill");
+    /* =========================================================================
+       UTILIDADES GENERALES
+       ========================================================================= */
+    function toast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2700);
+    }
 
-    const setMsg = (el, text, isErr = false) => {
-      el.textContent = text;
-      el.classList.toggle("err", isErr);
-    };
+    function cleanPhoneDigits(p) {
+      return String(p || '').replace(/\D/g, '');
+    }
 
-    const formatCountdown = (ms) => {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const days = Math.floor(totalSec / 86400);
-      const hrs = Math.floor((totalSec % 86400) / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${pad(days)}d ${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
-    };
+    function isValidHex(hex) {
+      return /^#[0-9A-Fa-f]{6}$/.test(String(hex || ''));
+    }
 
-    const updateTrialUI = () => {
-      if (!currentShopData) {
-        trialPill.classList.add("hidden");
-        document.getElementById("lockScreen").classList.add("hidden");
-        return;
+    function hexRgb(hex) {
+      const h = (isValidHex(hex) ? hex : '#D4AF37').replace('#', '');
+      const n = parseInt(h, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function contrastColor(hex) {
+      const { r, g, b } = hexRgb(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? '#09090B' : '#FFFFFF';
+    }
+
+    function applyPalette(palette) {
+      if (!palette) return;
+      const root = document.documentElement;
+      const r1 = hexRgb(palette.c1), r2 = hexRgb(palette.c2), r3 = hexRgb(palette.c3);
+      document.body.setAttribute('data-theme', palette.theme || 'dark');
+      root.style.setProperty('--c1', palette.c1 || '#D4AF37');
+      root.style.setProperty('--c1-rgb', `${r1.r}, ${r1.g}, ${r1.b}`);
+      root.style.setProperty('--c1-contrast', contrastColor(palette.c1 || '#D4AF37'));
+      root.style.setProperty('--c2', palette.c2 || '#E5E7EB');
+      root.style.setProperty('--c2-rgb', `${r2.r}, ${r2.g}, ${r2.b}`);
+      root.style.setProperty('--c3', palette.c3 || '#F59E0B');
+      root.style.setProperty('--c3-rgb', `${r3.r}, ${r3.g}, ${r3.b}`);
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = String(text || '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) { console.warn(e); }
+      ta.remove();
+    }
+
+    function getShopShareUrl(shopId) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('shop', shopId);
+      return url.toString();
+    }
+
+    function buildSvgQr(text, size = 148) {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
       }
-      const status = currentShopData.licenseStatus || "trial";
-      const endsAt = Number(currentShopData.trialEndsAt || 0);
-      const remaining = endsAt - Date.now();
-      const banner = document.getElementById("trialBanner");
-      const clock = document.getElementById("trialClock");
-      const label = document.getElementById("trialLabel");
-      const sub = document.getElementById("trialSub");
-
-      trialPill.classList.remove("hidden", "active", "expired");
-      banner.classList.remove("active", "expired");
-
-      if (status === "active") {
-        trialPill.textContent = "Licencia activa";
-        trialPill.classList.add("active");
-        banner.classList.add("active");
-        label.textContent = "Licencia activa";
-        sub.textContent = "Sin límite de tiempo";
-        clock.textContent = "ILIMITADA";
-        document.getElementById("lockScreen").classList.add("hidden");
-        return;
-      }
-
-      const expired = status === "suspended" || (endsAt > 0 && remaining <= 0);
-      if (expired) {
-        trialPill.textContent = "Vencida";
-        trialPill.classList.add("expired");
-        banner.classList.add("expired");
-        label.textContent = status === "suspended" ? "Cuenta suspendida" : "Prueba de 3 días vencida";
-        sub.textContent = "Activa la licencia en el Panel Desarrollador";
-        clock.textContent = "00d 00:00:00";
-
-        if (!devUnlocked) {
-          document.getElementById("lockTitle").textContent =
-            status === "suspended" ? "Barbería suspendida" : "Prueba gratuita de 3 días finalizada";
-          document.getElementById("lockPayNotes").textContent =
-            currentShopData.paymentNotes || devConfig.paymentNotes || "Contacta al administrador para renovar.";
-          const qr = currentShopData.qrDataUrl || devConfig.qrDataUrl || "";
-          const qrBox = document.getElementById("lockQrBox");
-          if (qr) {
-            document.getElementById("lockQrImg").src = qr;
-            qrBox.classList.remove("hidden");
-          } else {
-            qrBox.classList.add("hidden");
-          }
-          document.getElementById("lockScreen").classList.remove("hidden");
-        } else {
-          document.getElementById("lockScreen").classList.add("hidden");
+      const n = 17, cell = 8;
+      let rects = '';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const corner = (r < 3 && c < 3) || (r < 3 && c >= n - 3) || (r >= n - 3 && c < 3);
+          const bit = corner
+            ? ((r === 0 || r === 2 || c === 0 || c === 2) || (r === 1 && c === 1))
+            : (((h >>> ((r * n + c) % 24)) ^ (r * 11 + c * 5)) & 1);
+          if (bit) rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#09090B"/>`;
         }
-        return;
       }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${n * cell} ${n * cell}">${rects}</svg>`;
+    }
 
-      trialPill.textContent = `Prueba ${formatCountdown(remaining).slice(0, 3)}`;
-      label.textContent = "Prueba gratuita (3 días)";
-      sub.textContent = "Tiempo restante antes del bloqueo";
-      clock.textContent = formatCountdown(remaining);
-      document.getElementById("lockScreen").classList.add("hidden");
-    };
+    /* =========================================================================
+       CAPA DE DATOS (FIREBASE FIRESTORE EN TIEMPO REAL + RESPALDO LOCAL)
+       ========================================================================= */
+    function getEffectiveFirebaseConfig() {
+      try {
+        const saved = localStorage.getItem(KEY_FB_CONFIG);
+        if (saved) return JSON.parse(saved);
+      } catch (e) { console.warn(e); }
+      return DEFAULT_FIREBASE_CONFIG;
+    }
 
-    setInterval(updateTrialUI, 1000);
+    function isConfigConfigured(cfg) {
+      return cfg && cfg.apiKey && !String(cfg.apiKey).includes('TU_API_KEY') && cfg.projectId && !String(cfg.projectId).includes('tu-proyecto');
+    }
 
-    // Escucha configuración maestra en tiempo real
-    onSnapshot(doc(db, "developer_config", "main"), (snap) => {
-      cloudDot.classList.add("ok");
-      cloudText.textContent = "Nube Firestore activa";
-      if (!snap.exists()) return;
-      devConfig = snap.data();
-      masterPass = String(devConfig.masterPass || "");
-      const savedPass = sessionStorage.getItem("bc_dev_pass") || "";
-      if (devUnlocked && savedPass !== masterPass) {
-        devUnlocked = false;
-        sessionStorage.removeItem("bc_dev_pass");
-        document.getElementById("devAdminBox").classList.add("hidden");
-        document.getElementById("devLoginBox").classList.remove("hidden");
-        setMsg(document.getElementById("devMsg"), "La clave cambió en la nube. Vuelve a entrar.", true);
-      }
-      updateTrialUI();
-    }, (err) => {
-      cloudDot.classList.remove("ok");
-      cloudText.textContent = "Error de nube";
-      console.error(err);
-    });
-
-    // Escucha catálogo de barberías para el panel desarrollador
-    onSnapshot(collection(db, "shops"), (snap) => {
-      const box = document.getElementById("devShopsList");
-      box.innerHTML = "";
-      snap.forEach((d) => {
-        const item = { id: d.id, ...d.data() };
-        const status = item.licenseStatus || "trial";
-
-        const div = document.createElement("div");
-        div.className = "shop-item";
-        div.innerHTML = `
-          <div>
-            <strong>${d.id}</strong> · <span class="pill ${status === "active" ? "active" : status === "suspended" ? "expired" : ""}">${status}</span>
-            <div style="font-size:12px;color:var(--muted);">${item.name || "Sin nombre"} · PIN: ${item.barberPin || "1234"}</div>
-          </div>
-        `;
-        const actions = document.createElement("div");
-        actions.style.display = "flex";
-        actions.style.gap = "6px";
-        actions.style.flexWrap = "wrap";
-
-        const openBtn = document.createElement("button");
-        openBtn.className = "btn-ghost";
-        openBtn.style.padding = "6px 9px"; openBtn.style.borderRadius = "8px";
-        openBtn.textContent = "Abrir";
-        openBtn.onclick = () => selectShop(d.id);
-
-        const trialBtn = document.createElement("button");
-        trialBtn.className = "btn-ghost";
-        trialBtn.style.padding = "6px 9px"; trialBtn.style.borderRadius = "8px";
-        trialBtn.textContent = "+3d";
-        trialBtn.onclick = async () => {
-          await setDoc(doc(db, "shops", d.id), {
-            licenseStatus: "trial",
-            trialEndsAt: Date.now() + THREE_DAYS_MS
-          }, { merge: true });
-        };
-
-        const actBtn = document.createElement("button");
-        actBtn.className = "btn-ghost";
-        actBtn.style.padding = "6px 9px"; actBtn.style.borderRadius = "8px";
-        actBtn.textContent = "Activar";
-        actBtn.onclick = async () => {
-          await setDoc(doc(db, "shops", d.id), { licenseStatus: "active" }, { merge: true });
-        };
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "btn-danger";
-        delBtn.style.padding = "6px 9px"; delBtn.style.borderRadius = "8px";
-        delBtn.textContent = "Borrar";
-        delBtn.onclick = async () => {
-          if (confirm(`¿Borrar ${d.id} de Firestore?`)) {
-            await deleteDoc(doc(db, "shops", d.id));
-          }
-        };
-
-        actions.append(openBtn, trialBtn, actBtn, delBtn);
-        div.appendChild(actions);
-        box.appendChild(div);
-      });
-    });
-
-    const syncBarberLockUI = () => {
-      document.getElementById("barberLockBox").classList.toggle("hidden", barberUnlocked);
-      document.getElementById("barberPanelBox").classList.toggle("hidden", !barberUnlocked);
-    };
-
-    const renderShop = (shop) => {
-      currentShopData = shop;
-      applyTheme(shop);
-      document.getElementById("gateView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
-      shopPill.textContent = shop.id;
-      document.getElementById("appTitle").textContent = shop.name || shop.id;
-      document.getElementById("appSub").textContent = `${shop.city || "Yopal, Casanare"} · Premio: ${shop.reward || "Corte gratis"}`;
-
-      document.getElementById("edName").value = shop.name || "";
-      document.getElementById("edCity").value = shop.city || "Yopal, Casanare";
-      document.getElementById("edReward").value = shop.reward || "Corte gratis";
-      document.getElementById("edGoal").value = String(shop.goal || 5);
-      document.getElementById("edTheme").value = shop.theme || "dark";
-      document.getElementById("edBarberPin").value = shop.barberPin || "1234";
-      document.getElementById("edC1").value = shop.colors?.[0] || "#D4AF37";
-      document.getElementById("edC2").value = shop.colors?.[1] || "#E5E7EB";
-      document.getElementById("edC3").value = shop.colors?.[2] || "#F59E0B";
-      document.getElementById("edPhone").value = shop.phone || "";
-      document.getElementById("edNotes").value = shop.paymentNotes || "";
-      qrTempDataUrl = shop.qrDataUrl || "";
-      const qrBox = document.getElementById("edQrPreview");
-      if (qrTempDataUrl) {
-        document.getElementById("edQrImg").src = qrTempDataUrl;
-        qrBox.classList.remove("hidden");
-      } else {
-        qrBox.classList.add("hidden");
-      }
-
-      syncBarberLockUI();
-      renderClientsList();
-      updateTrialUI();
-    };
-
-    const selectShop = (shopId) => {
-      const cleanId = shopId.trim().toUpperCase();
-      if (!cleanId) return;
-      currentShopId = cleanId;
-      barberUnlocked = false;
-      sessionStorage.setItem("bc_active_shop", cleanId);
-      if (unsubShop) unsubShop();
-
-      unsubShop = onSnapshot(doc(db, "shops", cleanId), async (snap) => {
-        if (!snap.exists()) {
-          setMsg(document.getElementById("gateMsg"), `No existe ${cleanId} en Firestore. Créala en el Panel Desarrollador.`, true);
+    function loadLocalFallback() {
+      try {
+        const raw = localStorage.getItem(KEY_LOCAL_FALLBACK);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          ownerData = { ...DEFAULT_OWNER, ...(parsed.owner || {}) };
+          shopsList = Array.isArray(parsed.shops) && parsed.shops.length ? parsed.shops : JSON.parse(JSON.stringify(INITIAL_SHOPS));
           return;
         }
-        const raw = snap.data();
-        if (!raw.trialEndsAt && !raw.licenseStatus) {
-          await setDoc(doc(db, "shops", cleanId), {
-            licenseStatus: "trial",
-            trialEndsAt: Date.now() + THREE_DAYS_MS,
-            barberPin: raw.barberPin || "1234"
-          }, { merge: true });
-          return;
-        }
-        renderShop({ id: snap.id, barberPin: "1234", ...raw });
-      });
-    };
+      } catch (e) { console.warn(e); }
+      ownerData = { ...DEFAULT_OWNER };
+      shopsList = JSON.parse(JSON.stringify(INITIAL_SHOPS));
+    }
 
-    if (currentShopId) selectShop(currentShopId);
+    function saveLocalFallback() {
+      try {
+        localStorage.setItem(KEY_LOCAL_FALLBACK, JSON.stringify({ owner: ownerData, shops: shopsList }));
+      } catch (e) { console.warn(e); }
+    }
 
-    document.getElementById("gateEnterBtn").addEventListener("click", () => {
-      selectShop(document.getElementById("gateShopInput").value);
-    });
+    function updateCloudBadge(connected, labelText) {
+      isCloudConnected = connected;
+      const dot = document.getElementById('cloud-dot');
+      const txt = document.getElementById('cloud-text');
+      dot.classList.toggle('online', connected);
+      txt.textContent = labelText || (connected ? 'Nube Conectada (Tiempo Real)' : 'Modo Local de Respaldo');
+    }
 
-    document.getElementById("changeShopBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("bc_active_shop");
-      currentShopId = "";
-      currentShopData = null;
-      barberUnlocked = false;
-      document.getElementById("lockScreen").classList.add("hidden");
-      document.getElementById("appView").classList.add("hidden");
-      document.getElementById("gateView").classList.remove("hidden");
-      shopPill.textContent = "Sin barbería";
-      trialPill.classList.add("hidden");
-    });
+    async function initDataLayer() {
+      if (unsubOwner) { unsubOwner(); unsubOwner = null; }
+      if (unsubShops) { unsubShops(); unsubShops = null; }
+      if (unsubClients) { unsubClients(); unsubClients = null; }
 
-    // Pestañas Cliente / Barbero
-    const tabClient = document.getElementById("tabClient");
-    const tabBarber = document.getElementById("tabBarber");
-    tabClient.onclick = () => {
-      tabClient.classList.add("active"); tabBarber.classList.remove("active");
-      document.getElementById("clientView").classList.remove("hidden");
-      document.getElementById("barberView").classList.add("hidden");
-    };
-    tabBarber.onclick = () => {
-      tabBarber.classList.add("active"); tabClient.classList.remove("active");
-      document.getElementById("barberView").classList.remove("hidden");
-      document.getElementById("clientView").classList.add("hidden");
-      syncBarberLockUI();
-    };
-
-    // Contraseña / PIN del barbero
-    document.getElementById("barberUnlockBtn").onclick = () => {
-      const entered = document.getElementById("barberPinInput").value.trim();
-      const expected = String(currentShopData?.barberPin || "1234").trim();
-      if (entered === expected) {
-        barberUnlocked = true;
-        document.getElementById("barberPinInput").value = "";
-        setMsg(document.getElementById("barberLockMsg"), "");
-        syncBarberLockUI();
-      } else {
-        setMsg(document.getElementById("barberLockMsg"), "PIN del barbero incorrecto.", true);
+      const cfg = getEffectiveFirebaseConfig();
+      if (!isConfigConfigured(cfg) || typeof firebase === 'undefined') {
+        updateCloudBadge(false, 'Modo Local (Configura Firebase en Panel Admin)');
+        loadLocalFallback();
+        bootstrapInitialRoute();
+        return;
       }
-    };
-    document.getElementById("barberLockBtn").onclick = () => {
-      barberUnlocked = false;
-      syncBarberLockUI();
-    };
-
-    const renderClientCard = (phone, client) => {
-      const goal = Number(currentShopData?.goal || 5);
-      const stamps = Number(client?.stamps || 0);
-      const card = document.getElementById("passCard");
-      card.classList.remove("hidden");
-      document.getElementById("pcName").textContent = client?.name || "Cliente VIP";
-      document.getElementById("pcPhone").textContent = phone;
-      document.getElementById("pcCount").textContent = `${stamps} / ${goal}`;
-      document.getElementById("pcBar").style.width = `${Math.min(100, (stamps / goal) * 100)}%`;
-
-      const stampsEl = document.getElementById("pcStamps");
-      stampsEl.innerHTML = "";
-      for (let i = 1; i <= goal; i++) {
-        const d = document.createElement("div");
-        d.className = "stamp" + (i <= stamps ? " on" : "") + (i === goal && stamps >= goal ? " ready" : "");
-        d.textContent = i === goal ? "PREMIO" : `Corte ${i}`;
-        stampsEl.appendChild(d);
-      }
-      document.getElementById("pcRewardText").textContent =
-        stamps >= goal ? `¡Listo para canjear: ${currentShopData?.reward || "Corte gratis"}!` : `Te faltan ${Math.max(0, goal - stamps)} cortes para tu premio.`;
-    };
-
-    document.getElementById("lookupClientBtn").addEventListener("click", () => {
-      const phone = document.getElementById("clientPhone").value.replace(/\D/g, "");
-      if (!phone) return;
-      const clients = currentShopData?.clients || {};
-      const existing = clients[phone] || { name: document.getElementById("clientName").value.trim() || "Cliente VIP", stamps: 0 };
-      renderClientCard(phone, existing);
-    });
-
-    const renderClientsList = () => {
-      const box = document.getElementById("clientsList");
-      box.innerHTML = "";
-      const clients = currentShopData?.clients || {};
-      Object.entries(clients).forEach(([phone, info]) => {
-        const div = document.createElement("div");
-        div.className = "shop-item";
-        div.innerHTML = `<div><strong>${info.name || "Cliente"}</strong><div style="font-size:12px;color:var(--muted);">${phone} · ${info.stamps || 0} sellos</div></div>`;
-        const btn = document.createElement("button");
-        btn.className = "btn-ghost";
-        btn.style.padding = "6px 10px"; btn.style.borderRadius = "8px";
-        btn.textContent = "Ver";
-        btn.onclick = () => {
-          document.getElementById("clientPhone").value = phone;
-          tabClient.click();
-          renderClientCard(phone, info);
-        };
-        div.appendChild(btn);
-        box.appendChild(div);
-      });
-    };
-
-    const mutateClientStamps = async (delta, redeem = false) => {
-      if (!barberUnlocked) return;
-      const msgEl = document.getElementById("barberMsg");
-      const phone = document.getElementById("barberPhoneInput").value.replace(/\D/g, "");
-      const name = document.getElementById("barberNameInput").value.trim();
-      if (!phone || !currentShopId) return setMsg(msgEl, "Escribe el celular del cliente.", true);
-
-      const clients = { ...(currentShopData?.clients || {}) };
-      const prev = clients[phone] || { name: name || "Cliente VIP", stamps: 0 };
-      const goal = Number(currentShopData?.goal || 5);
-      const nextStamps = redeem ? 0 : Math.max(0, Number(prev.stamps || 0) + delta);
-      clients[phone] = { name: name || prev.name, stamps: nextStamps, updatedAt: Date.now() };
 
       try {
-        await updateDoc(doc(db, "shops", currentShopId), { clients });
-        setMsg(msgEl, redeem ? `Premio canjeado para ${phone}.` : `Sello guardado para ${phone} (${nextStamps}/${goal}).`);
-      } catch (e) {
-        setMsg(msgEl, "Error: " + e.message, true);
+        const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg);
+        db = firebase.firestore(app);
+        updateCloudBadge(true, 'Nube Conectada (Tiempo Real)');
+
+        // Asegurar documentos iniciales si la nube está vacía
+        const ownerRef = db.collection('developer_config').doc('main');
+        const ownerSnap = await ownerRef.get();
+        if (!ownerSnap.exists) {
+          await ownerRef.set(DEFAULT_OWNER);
+        }
+
+        const shopsCol = db.collection('shops');
+        const shopsSnap = await shopsCol.get();
+        if (shopsSnap.empty) {
+          for (const s of INITIAL_SHOPS) {
+            await shopsCol.doc(s.id).set(s);
+          }
+        }
+
+        // Suscripción en tiempo real a datos del desarrollador
+        unsubOwner = ownerRef.onSnapshot(doc => {
+          if (doc.exists) {
+            ownerData = { ...DEFAULT_OWNER, ...doc.data() };
+            syncLicenseAndLockUI();
+            if (masterUnlocked) syncMasterPanel();
+          }
+        }, err => {
+          console.error('Error snapshot owner:', err);
+          updateCloudBadge(false, 'Error de permisos Firestore (Revisa reglas)');
+        });
+
+        // Suscripción en tiempo real a todas las barberías
+        unsubShops = shopsCol.onSnapshot(snap => {
+          shopsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          shopsList.sort((a, b) => a.id.localeCompare(b.id));
+          if (currentShopId) {
+            const active = getCurrentShop();
+            if (!active) {
+              leaveShopToGate('Esta barbería fue eliminada por el administrador.');
+            } else {
+              refreshActiveShopView();
+            }
+          }
+          if (masterUnlocked) syncMasterPanel();
+        }, err => {
+          console.error('Error snapshot shops:', err);
+        });
+
+        bootstrapInitialRoute();
+      } catch (err) {
+        console.error('Fallo iniciando Firebase:', err);
+        updateCloudBadge(false, 'Error Firebase · Usando Respaldo Local');
+        loadLocalFallback();
+        bootstrapInitialRoute();
       }
-    };
+    }
 
-    document.getElementById("addStampBtn").onclick = () => mutateClientStamps(1, false);
-    document.getElementById("redeemBtn").onclick = () => mutateClientStamps(0, true);
+    function subscribeToShopClients(shopId) {
+      if (unsubClients) { unsubClients(); unsubClients = null; }
+      if (!shopId) return;
 
-    // Editor de barbería
-    document.getElementById("openEditorBtn").onclick = () => document.getElementById("editorView").classList.remove("hidden");
-    document.getElementById("closeEditorBtn").onclick = () => document.getElementById("editorView").classList.add("hidden");
+      if (isCloudConnected && db) {
+        unsubClients = db.collection('shops').doc(shopId).collection('customers')
+          .onSnapshot(snap => {
+            currentClients = snap.docs.map(d => ({ phone: d.id, ...d.data() }));
+            renderPass(activePhone);
+            renderBarber();
+            if (masterUnlocked) syncMasterPanel();
+          }, err => console.error('Error clientes:', err));
+      } else {
+        const s = getCurrentShop();
+        currentClients = (s && Array.isArray(s.clients)) ? s.clients : [];
+        renderPass(activePhone);
+        renderBarber();
+      }
+    }
 
-    document.getElementById("edQrFile").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
+    /* =========================================================================
+       ENRUTAMIENTO ANTI-ROBO (SOLO POR ?shop=ID O INGRESO MANUAL DE ID VÁLIDO)
+       ========================================================================= */
+    function getCurrentShop() {
+      return shopsList.find(s => s.id === currentShopId) || null;
+    }
+
+    function bootstrapInitialRoute() {
+      const params = new URLSearchParams(window.location.search);
+      const urlShop = (params.get('shop') || '').trim().toUpperCase();
+      const savedShop = (localStorage.getItem(KEY_ACTIVE_SHOP) || '').trim().toUpperCase();
+      const candidate = urlShop || savedShop;
+
+      if (candidate && shopsList.some(s => s.id === candidate)) {
+        enterShop(candidate);
+      } else {
+        showGateView(urlShop ? `La barbería "${urlShop}" no está registrada.` : '');
+      }
+    }
+
+    function showGateView(errorMsg = '') {
+      currentShopId = '';
+      barberUnlocked = false;
+      pinBuf = '';
+      document.getElementById('active-shop-pill').textContent = 'Sin barbería';
+      document.getElementById('view-app').classList.add('hidden');
+      document.getElementById('view-setup').classList.add('hidden');
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('view-gate').classList.remove('hidden');
+      document.getElementById('gate-foot').classList.remove('hidden');
+      document.getElementById('gate-error').textContent = errorMsg;
+
+      const phoneDigits = cleanPhoneDigits(ownerData.phone) || '3219456115';
+      const gateWa = document.getElementById('gate-wa-link');
+      gateWa.textContent = `Contactar Administrador · ${phoneDigits.replace(/(\d{3})(\d{3})(\d+)/, '$1 $2 $3')}`;
+      gateWa.href = `https://wa.me/57${phoneDigits}?text=${encodeURIComponent('Hola, quiero registrar mi barbería en BarberClub Pro.')}`;
+    }
+
+    function leaveShopToGate(msg = '') {
+      localStorage.removeItem(KEY_ACTIVE_SHOP);
+      try {
+        if (window.location.protocol !== 'blob:') {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('shop');
+          window.history.replaceState({}, '', url);
+        }
+      } catch (e) {
+        console.warn('No se pudo actualizar la URL en este entorno:', e);
+      }
+      showGateView(msg);
+    }
+
+    function enterShop(shopId) {
+      const cleanId = String(shopId || '').trim().toUpperCase();
+      const shop = shopsList.find(s => s.id === cleanId);
+      if (!shop) {
+        const phoneDigits = cleanPhoneDigits(ownerData.phone) || '3219456115';
+        document.getElementById('gate-error').textContent =
+          `Barbería no registrada. Contacta al administrador al ${phoneDigits.replace(/(\d{3})(\d{3})(\d+)/, '$1 $2 $3')}.`;
+        return;
+      }
+
+      currentShopId = shop.id;
+      localStorage.setItem(KEY_ACTIVE_SHOP, shop.id);
+      try {
+        if (window.location.protocol !== 'blob:') {
+          const url = new URL(window.location.href);
+          url.searchParams.set('shop', shop.id);
+          window.history.replaceState({}, '', url);
+        }
+      } catch (e) {
+        console.warn('No se pudo actualizar la URL en este entorno:', e);
+      }
+
+      barberUnlocked = false;
+      pinBuf = '';
+      activePhone = '';
+      document.getElementById('client-card-wrap').innerHTML = '';
+      document.getElementById('client-phone').value = '';
+
+      document.getElementById('view-gate').classList.add('hidden');
+      document.getElementById('gate-foot').classList.add('hidden');
+      document.getElementById('view-setup').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+
+      subscribeToShopClients(shop.id);
+      refreshActiveShopView();
+    }
+
+    function refreshActiveShopView() {
+      const shop = getCurrentShop();
+      if (!shop) return;
+      document.getElementById('active-shop-pill').textContent = shop.id;
+      document.getElementById('hdr-name').textContent = shop.name;
+      document.getElementById('hdr-sub').textContent = shop.subtitle;
+      document.getElementById('foot-shop').textContent = `${shop.name} · ${shop.id}`;
+      applyPalette(shop);
+      syncLicenseAndLockUI();
+      renderPass(activePhone);
+      renderBarber();
+    }
+
+    document.getElementById('gate-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const enteredId = document.getElementById('gate-shop-id').value.trim().toUpperCase();
+      if (!enteredId) return;
+      if (isCloudConnected && db) {
+        try {
+          const doc = await db.collection('shops').doc(enteredId).get();
+          if (doc.exists) {
+            if (!shopsList.some(s => s.id === enteredId)) {
+              shopsList.push({ id: doc.id, ...doc.data() });
+            }
+            enterShop(enteredId);
+            return;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      enterShop(enteredId);
+    });
+
+    document.getElementById('btn-switch-gate').addEventListener('click', () => {
+      leaveShopToGate('');
+    });
+
+    /* =========================================================================
+       LICENCIAS, RELOJ EN TIEMPO REAL Y PANTALLA DE BLOQUEO
+       ========================================================================= */
+    function getCycleKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function generateDeterministicCode(shopId, cycle = getCycleKey()) {
+      const input = `${shopId}|${cycle}|BCP-YOPAL-CLOUD`;
+      let h = 2166136261;
+      for (let i = 0; i < input.length; i++) {
+        h ^= input.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return `BCP-${(Math.abs(h) % 900000) + 100000}`;
+    }
+
+    function getTrialRemainingMs(shop) {
+      if (!shop || !shop.trialStart) return null;
+      return Math.max(0, Number(shop.trialStart) + TRIAL_DURATION_MS - Date.now());
+    }
+
+    function formatCountdown(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d)}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+    }
+
+    function getShopStatus(shop) {
+      if (!shop) return 'unstarted';
+      const cycle = getCycleKey();
+      if (shop.status === 'locked') return 'locked';
+      if (shop.status === 'active' && shop.activeCycle === cycle) return 'active';
+      if (shop.status === 'unstarted' || !shop.trialStart) return 'unstarted';
+      if (getTrialRemainingMs(shop) <= 0) return 'locked';
+      return 'trial';
+    }
+
+    async function persistShopUpdate(shopId, patch) {
+      const idx = shopsList.findIndex(s => s.id === shopId);
+      if (idx !== -1) Object.assign(shopsList[idx], patch);
+      if (isCloudConnected && db) {
+        try {
+          await db.collection('shops').doc(shopId).update(patch);
+        } catch (e) {
+          console.error('Error actualizando barbería en nube:', e);
+        }
+      } else {
+        saveLocalFallback();
+      }
+    }
+
+    function updateLiveClockUI() {
+      const shop = getCurrentShop();
+      if (!shop) return;
+      const status = getShopStatus(shop);
+      const banner = document.getElementById('barber-trial-clock');
+      const valEl = document.getElementById('barber-clock-value');
+      const subEl = document.getElementById('barber-clock-sub');
+      const pill = document.getElementById('trial-pill');
+
+      banner.classList.remove('unstarted', 'active-lic');
+      if (status === 'active') {
+        banner.classList.add('active-lic');
+        valEl.textContent = 'Licencia Activa';
+        subEl.textContent = 'Suscripción activa este mes';
+        pill.textContent = 'Activa';
+      } else if (status === 'unstarted') {
+        banner.classList.add('unstarted');
+        valEl.textContent = 'Prueba sin iniciar';
+        subEl.textContent = 'Activada por el administrador';
+        pill.textContent = 'Sin iniciar';
+      } else if (status === 'trial') {
+        const rem = getTrialRemainingMs(shop);
+        if (rem <= 0) {
+          persistShopUpdate(shop.id, { status: 'locked' });
+          syncLicenseAndLockUI();
+          return;
+        }
+        valEl.textContent = formatCountdown(rem);
+        subEl.textContent = 'Tiempo restante de prueba gratuita';
+        pill.textContent = `${Math.ceil(rem / DAY_MS)}d prueba`;
+      } else {
+        valEl.textContent = '00d 00h 00m 00s';
+        subEl.textContent = 'Prueba finalizada · App bloqueada';
+        pill.textContent = 'Bloqueada';
+      }
+    }
+
+    function startRealtimeClock() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      updateLiveClockUI();
+      countdownTimer = setInterval(() => {
+        const shop = getCurrentShop();
+        if (shop && getShopStatus(shop) === 'trial') {
+          if (getTrialRemainingMs(shop) <= 0) {
+            persistShopUpdate(shop.id, { status: 'locked' });
+            syncLicenseAndLockUI();
+            if (masterUnlocked) syncMasterPanel();
+          }
+        }
+        updateLiveClockUI();
+      }, 1000);
+    }
+
+    function renderQrBox(targetEl, caption) {
+      if (!targetEl) return;
+      if (ownerData.qrDataUrl) {
+        targetEl.innerHTML = `<img src="${ownerData.qrDataUrl}" alt="QR Nequi / Pago" /><span style="font-size:10px;color:#3F3F46;margin-top:6px;font-weight:700;">${caption}</span>`;
+      } else {
+        const payload = `NEQUI:${cleanPhoneDigits(ownerData.phone) || '3219456115'}:${ownerData.brandName}`;
+        targetEl.innerHTML = `${buildSvgQr(payload, 146)}<span style="font-size:10px;color:#3F3F46;margin-top:6px;font-weight:700;">${caption} (QR respaldo)</span>`;
+      }
+    }
+
+    function syncLicenseAndLockUI() {
+      const shop = getCurrentShop();
+      if (!shop) {
+        document.getElementById('lock-screen').classList.add('hidden');
+        return;
+      }
+      const status = getShopStatus(shop);
+      updateLiveClockUI();
+
+      const phoneDigits = cleanPhoneDigits(ownerData.phone) || '3219456115';
+      document.getElementById('lock-owner-brand').textContent = `${ownerData.brandName} · Soporte y cobros`;
+      const phoneLink = document.getElementById('lock-phone-link');
+      phoneLink.textContent = phoneDigits.replace(/(\d{3})(\d{3})(\d+)/, '$1 $2 $3');
+      phoneLink.href = `tel:${phoneDigits}`;
+      document.getElementById('lock-call-btn').href = `tel:${phoneDigits}`;
+      document.getElementById('wa-link').href =
+        `https://wa.me/57${phoneDigits}?text=${encodeURIComponent(`Hola, quiero activar ${shop.name} (ID: ${shop.id}).`)}`;
+
+      document.getElementById('lock-pay-notes').textContent = ownerData.paymentNotes || 'Nequi / Transferencia directa.';
+      renderQrBox(document.getElementById('lock-qr-container'), `Nequi ${phoneDigits}`);
+      document.getElementById('lock-shop-id').textContent = shop.id;
+
+      document.getElementById('lock-screen').classList.toggle('hidden', status !== 'locked');
+    }
+
+    document.getElementById('unlock-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const shop = getCurrentShop();
+      if (!shop) return;
+      const entered = document.getElementById('unlock-code').value.trim().toUpperCase();
+      const detCode = generateDeterministicCode(shop.id, getCycleKey());
+      const customCode = (shop.customCode || '').trim().toUpperCase();
+
+      if (entered === detCode || (customCode && entered === customCode)) {
+        await persistShopUpdate(shop.id, { status: 'active', activeCycle: getCycleKey() });
+        document.getElementById('unlock-code').value = '';
+        document.getElementById('unlock-msg').textContent = '';
+        syncLicenseAndLockUI();
+        toast(`${shop.name} desbloqueada.`);
+      } else {
+        document.getElementById('unlock-msg').textContent = 'Código incorrecto. Confirma con el administrador.';
+      }
+    });
+
+    /* =========================================================================
+       PERSONALIZADOR DE BARBERÍA EXISTENTE (3 COLORES + TEMA + PIN)
+       ========================================================================= */
+    const pick1 = document.getElementById('pick-1');
+    const pick2 = document.getElementById('pick-2');
+    const pick3 = document.getElementById('pick-3');
+    const hex1 = document.getElementById('hex-1');
+    const hex2 = document.getElementById('hex-2');
+    const hex3 = document.getElementById('hex-3');
+
+    function syncSetup() {
+      if (!draft) return;
+      document.getElementById('setup-id-label').textContent = `Editando ${draft.id}`;
+      document.getElementById('cfg-name').value = draft.name;
+      document.getElementById('cfg-sub').value = draft.subtitle;
+      document.getElementById('cfg-reward').value = draft.reward;
+      document.getElementById('cfg-pin').value = draft.pin;
+
+      pick1.value = draft.c1; pick2.value = draft.c2; pick3.value = draft.c3;
+      hex1.value = draft.c1.toUpperCase();
+      hex2.value = draft.c2.toUpperCase();
+      hex3.value = draft.c3.toUpperCase();
+      document.getElementById('swatch-1').style.background = draft.c1;
+      document.getElementById('swatch-2').style.background = draft.c2;
+      document.getElementById('swatch-3').style.background = draft.c3;
+
+      document.querySelectorAll('#cfg-goals .opt-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.goal) === Number(draft.goal));
+      });
+      document.getElementById('btn-theme-dark').classList.toggle('active', draft.theme === 'dark');
+      document.getElementById('btn-theme-light').classList.toggle('active', draft.theme === 'light');
+
+      document.querySelectorAll('#color-presets .preset-btn').forEach(b => {
+        const [a, c, d] = b.dataset.tri.split(',').map(s => s.toLowerCase());
+        b.classList.toggle('active', a === draft.c1.toLowerCase() && c === draft.c2.toLowerCase() && d === draft.c3.toLowerCase());
+      });
+
+      applyPalette(draft);
+      document.getElementById('prev-name').textContent = draft.name || 'BarberClub Pro';
+      document.getElementById('prev-sub').textContent = draft.subtitle || 'Yopal, Casanare';
+      document.getElementById('prev-chip').textContent = `${draft.goal} + 1 ${draft.reward || 'Corte Gratis'}`;
+
+      const goal = Number(draft.goal);
+      const filled = Math.max(1, Math.min(goal - 1, Math.ceil(goal * 0.6)));
+      let dots = '';
+      for (let i = 1; i <= goal; i++) dots += `<span class="mini-dot ${i <= filled ? 'on' : ''}"></span>`;
+      dots += `<span class="mini-dot free"></span>`;
+      document.getElementById('prev-dots').innerHTML = dots;
+    }
+
+    document.getElementById('btn-customize').addEventListener('click', () => {
+      const shop = getCurrentShop();
+      if (!shop) return;
+      draft = { ...shop };
+      document.getElementById('view-app').classList.add('hidden');
+      document.getElementById('view-setup').classList.remove('hidden');
+      syncSetup();
+    });
+
+    document.getElementById('btn-cancel-setup').addEventListener('click', () => {
+      document.getElementById('view-setup').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+      refreshActiveShopView();
+    });
+
+    document.getElementById('cfg-name').addEventListener('input', e => { draft.name = e.target.value; syncSetup(); });
+    document.getElementById('cfg-sub').addEventListener('input', e => { draft.subtitle = e.target.value; syncSetup(); });
+    document.getElementById('cfg-reward').addEventListener('input', e => { draft.reward = e.target.value; syncSetup(); });
+    document.getElementById('cfg-pin').addEventListener('input', e => { draft.pin = e.target.value.replace(/\D/g, '').slice(0, 4); });
+
+    document.querySelectorAll('#cfg-goals .opt-btn').forEach(b => b.addEventListener('click', () => { draft.goal = Number(b.dataset.goal); syncSetup(); }));
+    document.getElementById('btn-theme-dark').addEventListener('click', () => { draft.theme = 'dark'; syncSetup(); });
+    document.getElementById('btn-theme-light').addEventListener('click', () => { draft.theme = 'light'; syncSetup(); });
+
+    document.querySelectorAll('#color-presets .preset-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const [a, c, d] = b.dataset.tri.split(',');
+        draft.c1 = a; draft.c2 = c; draft.c3 = d;
+        syncSetup();
+      });
+    });
+
+    pick1.addEventListener('input', e => { draft.c1 = e.target.value; syncSetup(); });
+    pick2.addEventListener('input', e => { draft.c2 = e.target.value; syncSetup(); });
+    pick3.addEventListener('input', e => { draft.c3 = e.target.value; syncSetup(); });
+
+    function bindHexInput(el, key) {
+      el.addEventListener('input', () => {
+        let v = el.value.trim();
+        if (v && !v.startsWith('#')) v = '#' + v;
+        if (isValidHex(v)) {
+          draft[key] = v.toUpperCase();
+          syncSetup();
+        }
+      });
+    }
+    bindHexInput(hex1, 'c1');
+    bindHexInput(hex2, 'c2');
+    bindHexInput(hex3, 'c3');
+
+    document.getElementById('setup-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const shop = getCurrentShop();
+      if (!shop || !draft) return;
+      const patch = {
+        name: draft.name.trim() || shop.name,
+        subtitle: draft.subtitle.trim() || 'Yopal, Casanare',
+        reward: draft.reward.trim() || '1 Corte Gratis',
+        goal: Number(draft.goal) || 5,
+        theme: draft.theme || 'dark',
+        c1: draft.c1, c2: draft.c2, c3: draft.c3,
+        pin: /^\d{4}$/.test(draft.pin) ? draft.pin : '1234'
+      };
+      await persistShopUpdate(shop.id, patch);
+      document.getElementById('view-setup').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+      refreshActiveShopView();
+      toast('Diseño guardado en la nube.');
+    });
+
+    /* =========================================================================
+       PESTAÑAS Y VISTA CLIENTE (BLACK CARD + QR)
+       ========================================================================= */
+    const tabClient = document.getElementById('tab-client');
+    const tabBarber = document.getElementById('tab-barber');
+    tabClient.addEventListener('click', () => {
+      tabClient.classList.add('active'); tabBarber.classList.remove('active');
+      document.getElementById('view-client').classList.remove('hidden');
+      document.getElementById('view-barber').classList.add('hidden');
+      renderPass(activePhone);
+    });
+    tabBarber.addEventListener('click', () => {
+      tabBarber.classList.add('active'); tabClient.classList.remove('active');
+      document.getElementById('view-barber').classList.remove('hidden');
+      document.getElementById('view-client').classList.add('hidden');
+      renderBarber();
+    });
+
+    function renderPass(phone) {
+      const shop = getCurrentShop();
+      const wrap = document.getElementById('client-card-wrap');
+      if (!shop) return;
+      const clean = cleanPhoneDigits(phone);
+      activePhone = clean;
+      if (!clean) {
+        wrap.innerHTML = '';
+        return;
+      }
+      const client = currentClients.find(c => c.phone === clean);
+      if (!client) {
+        wrap.innerHTML = `<div class="card" style="margin-top:14px;text-align:center;color:var(--text-muted);font-size:13px;">No hay tarjeta registrada con ese número en ${shop.name}.</div>`;
+        return;
+      }
+
+      const goal = Number(shop.goal);
+      const ready = client.cuts >= goal;
+      const pct = Math.min(100, Math.round((client.cuts / goal) * 100));
+
+      let stamps = '';
+      for (let i = 1; i <= goal; i++) {
+        const filled = i <= client.cuts;
+        stamps += `<div class="stamp ${filled ? 'filled' : ''}"><span>${filled ? '✓' : i}</span><span>Corte ${i}</span></div>`;
+      }
+      stamps += `<div class="stamp final ${ready ? 'ready' : ''}"><span>★</span><span>${ready ? 'LISTO' : shop.reward}</span></div>`;
+
+      const hist = (client.history || []).slice(-3).reverse().map(h => `<div class="history-row"><span>${h}</span><span>OK</span></div>`).join('');
+
+      wrap.innerHTML = `
+        <article class="black-card fade-in">
+          <div class="bc-top">
+            <div>
+              <div class="bc-kicker">${shop.name}</div>
+              <div class="bc-name">${client.name}</div>
+              <div class="bc-phone">+57 ${client.phone}</div>
+            </div>
+            <div class="bc-badge"><span>Canjeados</span><strong>${client.redeemed}</strong></div>
+          </div>
+          <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+          <div class="stamps">${stamps}</div>
+          <div class="bc-actions">
+            <button type="button" class="bc-btn" id="btn-qr">Ver QR de la Barbería</button>
+            <button type="button" class="bc-btn" id="btn-copy">Copiar Celular</button>
+          </div>
+          <div class="history">${hist || '<div class="history-row"><span>Sin visitas previas</span></div>'}</div>
+        </article>
+      `;
+
+      document.getElementById('btn-qr').addEventListener('click', () => openQr(shop, client));
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        copyTextSafe(client.phone);
+        toast('Número copiado.');
+      });
+    }
+
+    document.getElementById('search-form').addEventListener('submit', e => {
+      e.preventDefault();
+      renderPass(document.getElementById('client-phone').value);
+    });
+
+    function openQr(shop, client) {
+      document.getElementById('qr-title').textContent = `${client.name} · ${client.cuts}/${shop.goal}`;
+      document.getElementById('qr-box').innerHTML = buildSvgQr(getShopShareUrl(shop.id), 176);
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+    document.getElementById('qr-close').addEventListener('click', () => document.getElementById('qr-modal').classList.add('hidden'));
+
+    /* =========================================================================
+       MODO BARBERO (PIN + GESTIÓN CLIENTES EN LA NUBE)
+       ========================================================================= */
+    function renderPinDots() {
+      document.querySelectorAll('#pin-dots .pin-dot').forEach((d, i) => d.classList.toggle('on', i < pinBuf.length));
+    }
+
+    document.querySelectorAll('.key').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.k;
+        const shop = getCurrentShop();
+        if (!shop) return;
+        const lockCard = document.getElementById('barber-lock');
+        document.getElementById('pin-msg').textContent = '';
+        if (k === 'clear') { pinBuf = ''; renderPinDots(); return; }
+        if (k === 'back') { pinBuf = pinBuf.slice(0, -1); renderPinDots(); return; }
+        if (pinBuf.length < 4) {
+          pinBuf += k;
+          renderPinDots();
+          if (pinBuf.length === 4) {
+            if (pinBuf === String(shop.pin || '1234')) {
+              barberUnlocked = true;
+              pinBuf = '';
+              renderBarber();
+              toast('Modo Barbero desbloqueado.');
+            } else {
+              pinBuf = '';
+              renderPinDots();
+              document.getElementById('pin-msg').textContent = 'PIN incorrecto.';
+              lockCard.classList.remove('shake');
+              void lockCard.offsetWidth;
+              lockCard.classList.add('shake');
+            }
+          }
+        }
+      });
+    });
+
+    document.getElementById('btn-lock-barber').addEventListener('click', () => {
+      barberUnlocked = false;
+      pinBuf = '';
+      renderPinDots();
+      renderBarber();
+    });
+
+    function renderBarber() {
+      const shop = getCurrentShop();
+      if (!shop) return;
+      document.getElementById('barber-lock').classList.toggle('hidden', barberUnlocked);
+      document.getElementById('barber-panel').classList.toggle('hidden', !barberUnlocked);
+      if (!barberUnlocked) return;
+
+      const goal = Number(shop.goal);
+      document.getElementById('kpi-c').textContent = currentClients.length;
+      document.getElementById('kpi-t').textContent = currentClients.reduce((s, c) => s + Number(c.cuts || 0) + Number(c.redeemed || 0) * goal, 0);
+      document.getElementById('kpi-r').textContent = currentClients.filter(c => Number(c.cuts || 0) >= goal).length;
+      document.getElementById('kpi-d').textContent = currentClients.reduce((s, c) => s + Number(c.redeemed || 0), 0);
+
+      const q = document.getElementById('barber-search').value.trim().toLowerCase();
+      const filtered = currentClients.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
+      const list = document.getElementById('barber-list');
+
+      list.innerHTML = filtered.map(c => {
+        const ready = Number(c.cuts || 0) >= goal;
+        return `
+          <div class="client-item ${ready ? 'ready' : ''}">
+            <div class="client-top">
+              <div>
+                <div style="font-size:14px;font-weight:800;">${c.name}</div>
+                <div style="font-size:11px;color:var(--text-muted);">${c.phone} · ${c.cuts}/${goal}</div>
+              </div>
+              ${ready
+                ? `<button type="button" class="btn-redeem" data-redeem="${c.phone}">Canjear Premio</button>`
+                : `<button type="button" class="btn-add" data-add="${c.phone}">+1 Corte</button>`}
+            </div>
+          </div>
+        `;
+      }).join('') || `<div class="card" style="text-align:center;color:var(--text-muted);font-size:12px;">Aún no hay clientes registrados.</div>`;
+
+      list.querySelectorAll('[data-add]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const c = currentClients.find(x => x.phone === btn.dataset.add);
+          if (!c || c.cuts >= goal) return;
+          const nextCuts = Number(c.cuts || 0) + 1;
+          const nextHistory = [...(c.history || []), `Corte #${nextCuts}`];
+          await saveClientRecord(shop.id, { ...c, cuts: nextCuts, history: nextHistory });
+          if (nextCuts >= goal) {
+            launchConfetti();
+            toast(`¡${c.name} desbloqueó ${shop.reward}!`);
+          } else {
+            toast(`+1 corte a ${c.name}.`);
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-redeem]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const c = currentClients.find(x => x.phone === btn.dataset.redeem);
+          if (!c) return;
+          const nextRedeemed = Number(c.redeemed || 0) + 1;
+          const nextHistory = [...(c.history || []), `Canjeó ${shop.reward}`];
+          await saveClientRecord(shop.id, { ...c, cuts: 0, redeemed: nextRedeemed, history: nextHistory });
+          toast(`Premio canjeado para ${c.name}.`);
+        });
+      });
+    }
+
+    async function saveClientRecord(shopId, clientObj) {
+      if (isCloudConnected && db) {
+        try {
+          await db.collection('shops').doc(shopId).collection('customers').doc(clientObj.phone).set(clientObj, { merge: true });
+        } catch (e) {
+          console.error('Error guardando cliente en nube:', e);
+          toast('Error sincronizando cliente.');
+        }
+      } else {
+        const shop = getCurrentShop();
+        if (!shop) return;
+        if (!Array.isArray(shop.clients)) shop.clients = [];
+        const idx = shop.clients.findIndex(x => x.phone === clientObj.phone);
+        if (idx >= 0) shop.clients[idx] = clientObj;
+        else shop.clients.unshift(clientObj);
+        currentClients = shop.clients;
+        saveLocalFallback();
+        renderBarber();
+        renderPass(activePhone);
+      }
+    }
+
+    document.getElementById('barber-search').addEventListener('input', renderBarber);
+
+    /* Modal Nuevo Cliente */
+    const ncModal = document.getElementById('new-client-modal');
+    document.getElementById('btn-open-new-client').addEventListener('click', () => ncModal.classList.remove('hidden'));
+    document.getElementById('nc-cancel').addEventListener('click', () => ncModal.classList.add('hidden'));
+    document.getElementById('new-client-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const shop = getCurrentShop();
+      if (!shop) return;
+      const name = document.getElementById('nc-name').value.trim();
+      const phone = cleanPhoneDigits(document.getElementById('nc-phone').value);
+      if (!name || phone.length < 7) return toast('Datos inválidos.');
+      if (currentClients.some(c => c.phone === phone)) return toast('Ese celular ya existe.');
+      await saveClientRecord(shop.id, { phone, name, cuts: 0, redeemed: 0, history: ['Registro inicial'] });
+      e.target.reset();
+      ncModal.classList.add('hidden');
+      activePhone = phone;
+      toast(`${name} registrado.`);
+    });
+
+    /* =========================================================================
+       PANEL DESARROLLADOR / MAESTRO (SESIÓN SIEMPRE BLOQUEADA AL CERRAR)
+       ========================================================================= */
+    const masterModal = document.getElementById('master-modal');
+    const masterAuth = document.getElementById('master-auth');
+    const masterBody = document.getElementById('master-body');
+    const masterPassInput = document.getElementById('master-pass-input');
+    const masterAuthMsg = document.getElementById('master-auth-msg');
+
+    function closeMasterModal() {
+      masterUnlocked = false;
+      masterPassInput.value = '';
+      masterAuthMsg.textContent = '';
+      masterBody.classList.add('hidden');
+      masterAuth.classList.remove('hidden');
+      masterModal.classList.add('hidden');
+    }
+
+    function openMasterModal() {
+      masterUnlocked = false;
+      masterPassInput.value = '';
+      masterAuthMsg.textContent = '';
+      masterBody.classList.add('hidden');
+      masterAuth.classList.remove('hidden');
+      masterModal.classList.remove('hidden');
+      setTimeout(() => masterPassInput.focus(), 60);
+    }
+
+    document.getElementById('btn-open-master').addEventListener('click', openMasterModal);
+    document.getElementById('btn-gate-master').addEventListener('click', openMasterModal);
+    document.getElementById('btn-lock-master').addEventListener('click', openMasterModal);
+    document.getElementById('master-close').addEventListener('click', closeMasterModal);
+    masterModal.addEventListener('click', e => {
+      if (e.target === masterModal) closeMasterModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !masterModal.classList.contains('hidden')) {
+        closeMasterModal();
+      }
+    });
+
+    document.getElementById('master-auth-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const entered = masterPassInput.value.trim();
+      const expected = String(ownerData.masterPass || '2026').trim();
+      if (entered === expected) {
+        masterUnlocked = true;
+        masterPassInput.value = '';
+        masterAuthMsg.textContent = '';
+        masterAuth.classList.add('hidden');
+        masterBody.classList.remove('hidden');
+        syncMasterPanel();
+        toast('Panel Desarrollador desbloqueado.');
+      } else {
+        masterAuthMsg.textContent = 'Clave maestra incorrecta.';
+        masterAuth.classList.remove('shake');
+        void masterAuth.offsetWidth;
+        masterAuth.classList.add('shake');
+      }
+    });
+
+    function syncMasterPanel() {
+      const savedFb = localStorage.getItem(KEY_FB_CONFIG) || '';
+      document.getElementById('fb-config-input').value = savedFb;
+
+      document.getElementById('own-brand').value = ownerData.brandName || '';
+      document.getElementById('own-phone').value = ownerData.phone || '';
+      document.getElementById('own-notes').value = ownerData.paymentNotes || '';
+      renderQrBox(document.getElementById('master-qr-preview'), `Nequi ${cleanPhoneDigits(ownerData.phone) || '3219456115'}`);
+
+      const cycle = getCycleKey();
+      document.getElementById('master-cycle-badge').textContent = `Ciclo ${cycle}`;
+      document.getElementById('master-shop-count').textContent = String(shopsList.length);
+      const list = document.getElementById('master-shops-list');
+
+      list.innerHTML = shopsList.map(s => {
+        const status = getShopStatus(s);
+        const remMs = getTrialRemainingMs(s);
+        const code = (s.customCode || '').trim().toUpperCase() || generateDeterministicCode(s.id, cycle);
+        const isCurrent = s.id === currentShopId;
+        const shareUrl = getShopShareUrl(s.id);
+
+        let tagText = 'SIN INICIAR';
+        let tagBg = 'rgba(161,161,170,0.18)';
+        let tagColor = '#D4D4D8';
+        if (status === 'active') {
+          tagText = 'ACTIVA'; tagBg = 'rgba(16,185,129,0.18)'; tagColor = '#34D399';
+        } else if (status === 'locked') {
+          tagText = 'BLOQUEADA'; tagBg = 'rgba(248,113,113,0.18)'; tagColor = '#F87171';
+        } else if (status === 'trial') {
+          tagText = `PRUEBA (${formatCountdown(remMs)})`; tagBg = 'rgba(245,158,11,0.18)'; tagColor = '#FBBF24';
+        }
+
+        return `
+          <div class="shop-card ${isCurrent ? 'is-current' : ''}">
+            <div class="shop-top">
+              <span style="font-size:11px;font-weight:800;color:var(--text-muted);">${s.id}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="status-tag" style="background:${tagBg};color:${tagColor};">${tagText}</span>
+                <button type="button" class="btn-ghost btn-danger" data-del="${s.id}" style="padding:3px 7px;font-size:10px;">Eliminar</button>
+              </div>
+            </div>
+            <input class="input" data-shop-name="${s.id}" type="text" value="${String(s.name || '').replace(/"/g, '&quot;')}" style="padding:8px 10px;font-size:13px;font-weight:700;" />
+            <div class="code-box">
+              <span>${code}</span>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="btn-ghost" data-copy-link="${shareUrl}" style="padding:4px 8px;font-size:10px;">Copiar Link</button>
+                <button type="button" class="btn-ghost" data-copy-code="${code}" style="padding:4px 8px;font-size:10px;">Código</button>
+              </div>
+            </div>
+            <div class="shop-btns-grid">
+              <button type="button" class="btn-ghost" data-switch="${s.id}" style="font-size:10px;padding:7px 4px;">${isCurrent ? 'Abierta' : 'Abrir aquí'}</button>
+              <button type="button" class="btn-ghost" data-start="${s.id}" style="font-size:10px;padding:7px 4px;color:var(--c3);">Iniciar prueba 3d</button>
+              <button type="button" class="btn-ghost" data-act="${s.id}" style="font-size:10px;padding:7px 4px;color:#34D399;">Activar Licencia</button>
+              <button type="button" class="btn-ghost btn-danger" data-lock="${s.id}" style="font-size:10px;padding:7px 4px;">Bloquear ahora</button>
+              <button type="button" class="btn-ghost" data-expire="${s.id}" style="font-size:10px;padding:7px 4px;grid-column:span 2;">Simular vencimiento</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-shop-name]').forEach(inp => {
+        inp.addEventListener('change', async () => {
+          const id = inp.dataset.shopName;
+          await persistShopUpdate(id, { name: inp.value.trim() || id });
+          if (id === currentShopId) refreshActiveShopView();
+          toast('Nombre actualizado en la nube.');
+        });
+      });
+
+      list.querySelectorAll('[data-copy-link]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          copyTextSafe(btn.dataset.copyLink);
+          toast('Enlace único de barbería copiado.');
+        });
+      });
+
+      list.querySelectorAll('[data-copy-code]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          copyTextSafe(btn.dataset.copyCode);
+          toast('Código de activación copiado.');
+        });
+      });
+
+      list.querySelectorAll('[data-switch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeMasterModal();
+          enterShop(btn.dataset.switch);
+        });
+      });
+
+      list.querySelectorAll('[data-start]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.start;
+          await persistShopUpdate(id, { status: 'trial', activeCycle: '', trialStart: Date.now() });
+          if (id === currentShopId) syncLicenseAndLockUI();
+          syncMasterPanel();
+          toast(`Prueba 3d iniciada para ${id}.`);
+        });
+      });
+
+      list.querySelectorAll('[data-act]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.act;
+          await persistShopUpdate(id, { status: 'active', activeCycle: getCycleKey() });
+          if (id === currentShopId) syncLicenseAndLockUI();
+          syncMasterPanel();
+          toast(`Licencia activada para ${id}.`);
+        });
+      });
+
+      list.querySelectorAll('[data-lock]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.lock;
+          await persistShopUpdate(id, { status: 'locked' });
+          if (id === currentShopId) syncLicenseAndLockUI();
+          syncMasterPanel();
+          toast(`${id} bloqueada remotamente.`);
+        });
+      });
+
+      list.querySelectorAll('[data-expire]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.expire;
+          await persistShopUpdate(id, { status: 'trial', activeCycle: '', trialStart: Date.now() - TRIAL_DURATION_MS - 5000 });
+          if (id === currentShopId) syncLicenseAndLockUI();
+          syncMasterPanel();
+          toast(`Vencimiento simulado para ${id}.`);
+        });
+      });
+
+      list.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.del;
+          shopsList = shopsList.filter(s => s.id !== id);
+          if (isCloudConnected && db) {
+            try { await db.collection('shops').doc(id).delete(); } catch (e) { console.error(e); }
+          } else {
+            saveLocalFallback();
+          }
+          if (id === currentShopId) leaveShopToGate('');
+          syncMasterPanel();
+          toast(`${id} eliminada.`);
+        });
+      });
+    }
+
+    document.getElementById('btn-add-shop').addEventListener('click', async () => {
+      const maxNum = shopsList.reduce((max, s) => {
+        const m = String(s.id).match(/(\d+)$/);
+        return m ? Math.max(max, Number(m[1])) : max;
+      }, 100);
+      const nextNum = maxNum + 1;
+      const newShop = {
+        id: `BARB-${nextNum}`,
+        name: `Nueva Barbería ${nextNum}`,
+        subtitle: 'Yopal, Casanare',
+        reward: '1 Corte Gratis',
+        goal: 5,
+        theme: 'dark',
+        c1: '#D4AF37', c2: '#E5E7EB', c3: '#F59E0B',
+        pin: '1234',
+        trialStart: null,
+        status: 'unstarted',
+        activeCycle: '',
+        customCode: ''
+      };
+      if (isCloudConnected && db) {
+        try {
+          await db.collection('shops').doc(newShop.id).set(newShop);
+        } catch (e) {
+          console.error(e);
+          toast('Error creando barbería en nube.');
+          return;
+        }
+      } else {
+        shopsList.push(newShop);
+        saveLocalFallback();
+      }
+      syncMasterPanel();
+      toast(`${newShop.id} creada.`);
+    });
+
+    document.getElementById('btn-save-fb-config').addEventListener('click', async () => {
+      const raw = document.getElementById('fb-config-input').value.trim();
+      if (!raw) return toast('Pega el objeto JSON de Firebase.');
+      try {
+        const parsed = JSON.parse(raw);
+        if (!isConfigConfigured(parsed)) return toast('El JSON no parece tener apiKey o projectId válidos.');
+        localStorage.setItem(KEY_FB_CONFIG, JSON.stringify(parsed));
+        toast('Configuración guardada. Conectando...');
+        await initDataLayer();
+        syncMasterPanel();
+      } catch (e) {
+        toast('JSON inválido. Asegúrate de copiarlo con comillas dobles.');
+      }
+    });
+
+    document.getElementById('btn-clear-fb-config').addEventListener('click', async () => {
+      localStorage.removeItem(KEY_FB_CONFIG);
+      document.getElementById('fb-config-input').value = '';
+      toast('Firebase desconectado. Volviendo a respaldo local.');
+      await initDataLayer();
+      syncMasterPanel();
+    });
+
+    async function saveOwnerSettings(patch) {
+      ownerData = { ...ownerData, ...patch };
+      if (isCloudConnected && db) {
+        try {
+          await db.collection('developer_config').doc('main').set(ownerData, { merge: true });
+        } catch (e) {
+          console.error(e);
+        }
+      } else {
+        saveLocalFallback();
+      }
+      syncLicenseAndLockUI();
+    }
+
+    document.getElementById('own-qr-file').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        qrTempDataUrl = String(reader.result || "");
-        document.getElementById("edQrImg").src = qrTempDataUrl;
-        document.getElementById("edQrPreview").classList.remove("hidden");
+      reader.onload = async () => {
+        await saveOwnerSettings({ qrDataUrl: String(reader.result || '') });
+        renderQrBox(document.getElementById('master-qr-preview'), `Nequi ${cleanPhoneDigits(ownerData.phone) || '3219456115'}`);
+        toast('QR de pago guardado.');
       };
       reader.readAsDataURL(file);
     });
 
-    document.getElementById("saveShopEditorBtn").addEventListener("click", async () => {
-      const msgEl = document.getElementById("editorMsg");
-      if (!currentShopId) return;
-      try {
-        await setDoc(doc(db, "shops", currentShopId), {
-          name: document.getElementById("edName").value.trim() || currentShopId,
-          city: document.getElementById("edCity").value.trim() || "Yopal, Casanare",
-          reward: document.getElementById("edReward").value.trim() || "Corte gratis",
-          goal: Number(document.getElementById("edGoal").value || 5),
-          theme: document.getElementById("edTheme").value,
-          barberPin: document.getElementById("edBarberPin").value.trim() || "1234",
-          colors: [
-            document.getElementById("edC1").value,
-            document.getElementById("edC2").value,
-            document.getElementById("edC3").value
-          ],
-          phone: document.getElementById("edPhone").value.trim(),
-          paymentNotes: document.getElementById("edNotes").value.trim(),
-          qrDataUrl: qrTempDataUrl,
-          updatedAt: Date.now()
-        }, { merge: true });
-        setMsg(msgEl, "Cambios guardados en Firestore.");
-      } catch (e) {
-        setMsg(msgEl, "Error al guardar: " + e.message, true);
-      }
+    document.getElementById('btn-clear-qr').addEventListener('click', async () => {
+      document.getElementById('own-qr-file').value = '';
+      await saveOwnerSettings({ qrDataUrl: '' });
+      renderQrBox(document.getElementById('master-qr-preview'), `Nequi ${cleanPhoneDigits(ownerData.phone) || '3219456115'}`);
+      toast('QR eliminado.');
     });
 
-    // Panel Desarrollador
-    const devModal = document.getElementById("devModal");
-    document.getElementById("openDevBtn").onclick = () => devModal.classList.remove("hidden");
-    document.getElementById("closeDevBtn").onclick = () => devModal.classList.add("hidden");
-    document.getElementById("lockOpenDevBtn").onclick = () => {
-      document.getElementById("lockScreen").classList.add("hidden");
-      devModal.classList.remove("hidden");
-    };
-    document.getElementById("lockChangeShopBtn").onclick = () => document.getElementById("changeShopBtn").click();
+    document.getElementById('owner-settings-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      await saveOwnerSettings({
+        brandName: document.getElementById('own-brand').value.trim() || DEFAULT_OWNER.brandName,
+        phone: cleanPhoneDigits(document.getElementById('own-phone').value) || DEFAULT_OWNER.phone,
+        paymentNotes: document.getElementById('own-notes').value.trim()
+      });
+      syncMasterPanel();
+      toast('Datos de cobro guardados en la nube.');
+    });
 
-    document.getElementById("devLoginBtn").onclick = () => {
-      const entered = document.getElementById("devPassInput").value.trim();
-      const msgEl = document.getElementById("devMsg");
-      if (!masterPass) return setMsg(msgEl, "Aún no carga la clave desde Firestore.", true);
-      if (entered === masterPass) {
-        devUnlocked = true;
-        sessionStorage.setItem("bc_dev_pass", entered);
-        document.getElementById("devPassInput").value = "";
-        document.getElementById("devLoginBox").classList.add("hidden");
-        document.getElementById("devAdminBox").classList.remove("hidden");
-        setMsg(msgEl, "Acceso concedido.");
-        updateTrialUI();
-      } else {
-        setMsg(msgEl, "Clave incorrecta.", true);
-      }
-    };
+    document.getElementById('master-pass-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const np = document.getElementById('m-new-pass').value.trim();
+      if (np.length < 4) return toast('Mínimo 4 caracteres.');
+      await saveOwnerSettings({ masterPass: np });
+      document.getElementById('m-new-pass').value = '';
+      closeMasterModal();
+      toast('Clave maestra actualizada. Ingresa con tu nueva clave.');
+    });
 
-    document.getElementById("createShopBtn").onclick = async () => {
-      const msgEl = document.getElementById("devMsg");
-      const id = document.getElementById("newShopId").value.trim().toUpperCase();
-      const name = document.getElementById("newShopName").value.trim();
-      if (!id || !name) return setMsg(msgEl, "Escribe ID y nombre.", true);
-      try {
-        await setDoc(doc(db, "shops", id), {
-          name,
-          city: "Yopal, Casanare",
-          reward: "Corte gratis",
-          goal: 5,
-          theme: "dark",
-          barberPin: "1234",
-          licenseStatus: "trial",
-          trialEndsAt: Date.now() + THREE_DAYS_MS,
-          colors: ["#D4AF37", "#E5E7EB", "#F59E0B"],
-          clients: {},
-          updatedAt: Date.now()
-        }, { merge: true });
-        setMsg(msgEl, `Guardada ${id} con 3 días de prueba gratuita.`);
-        selectShop(id);
-      } catch (e) {
-        setMsg(msgEl, "Error: " + e.message, true);
-      }
-    };
+    /* Confeti */
+    function launchConfetti() {
+      const shop = getCurrentShop() || { c1: '#D4AF37', c2: '#E5E7EB', c3: '#F59E0B' };
+      const c = document.getElementById('confetti');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const colors = [shop.c1, shop.c2, shop.c3, '#FFFFFF'];
+      const parts = Array.from({ length: 65 }, () => ({
+        x: Math.random() * c.width, y: -20 - Math.random() * 140,
+        w: 6 + Math.random() * 6, h: 4 + Math.random() * 5,
+        vy: 3 + Math.random() * 4, vx: (Math.random() - 0.5) * 3,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let f = 0;
+      (function loop() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        parts.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.w, p.h); });
+        if (++f < 90) requestAnimationFrame(loop);
+        else ctx.clearRect(0, 0, c.width, c.height);
+      })();
+    }
 
-    document.getElementById("updatePassBtn").onclick = async () => {
-      const msgEl = document.getElementById("devMsg");
-      const nextPass = document.getElementById("newMasterPass").value.trim();
-      if (!nextPass) return setMsg(msgEl, "Escribe una clave nueva.", true);
-      try {
-        await updateDoc(doc(db, "developer_config", "main"), { masterPass: nextPass });
-        sessionStorage.setItem("bc_dev_pass", nextPass);
-        document.getElementById("newMasterPass").value = "";
-        setMsg(msgEl, "Clave maestra actualizada en todos los dispositivos.");
-      } catch (e) {
-        setMsg(msgEl, "Error: " + e.message, true);
-      }
-    };
-
-    document.getElementById("devLogoutBtn").onclick = () => {
-      devUnlocked = false;
-      sessionStorage.removeItem("bc_dev_pass");
-      document.getElementById("devAdminBox").classList.add("hidden");
-      document.getElementById("devLoginBox").classList.remove("hidden");
-      updateTrialUI();
-    };
+    /* Arranque */
+    startRealtimeClock();
+    initDataLayer();
   </script>
 </body>
 </html>
