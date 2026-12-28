@@ -54,6 +54,23 @@
     }
     .dot { width: 9px; height: 9px; border-radius: 50%; background: #F59E0B; display: inline-block; margin-right: 6px; }
     .dot.ok { background: #10B981; box-shadow: 0 0 8px rgba(16,185,129,.7); }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(var(--c3-rgb), .16); color: var(--c3); border: 1px solid rgba(var(--c3-rgb), .4);
+    }
+    .pill.active { background: rgba(16,185,129,.16); color: #34D399; border-color: rgba(16,185,129,.45); }
+    .pill.expired { background: rgba(239,68,68,.18); color: #FCA5A5; border-color: rgba(239,68,68,.45); }
+    .trial-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 16px; margin-bottom: 12px;
+      background: linear-gradient(135deg, rgba(var(--c1-rgb), .15), rgba(var(--c3-rgb), .12));
+      border: 1px solid rgba(var(--c3-rgb), .4);
+    }
+    .trial-banner.active { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.4); }
+    .trial-banner.expired { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.45); }
+    .clock { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 800; color: var(--c3); }
+    .trial-banner.active .clock { color: #34D399; }
+    .trial-banner.expired .clock { color: #FCA5A5; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 5px; }
@@ -87,13 +104,21 @@
     .stamp.on { border-style: solid; border-color: var(--c1); background: rgba(var(--c1-rgb), .2); color: var(--c1); }
     .stamp.ready { border-style: solid; border-color: var(--c3); background: var(--c3); color: #09090B; }
     .shop-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       padding: 10px 12px; border-radius: 12px; background: var(--input); border: 1px solid var(--border); margin-top: 8px;
     }
     .msg { font-size: 12.5px; font-weight: 700; color: #34D399; margin-top: 8px; min-height: 18px; }
     .msg.err { color: #F87171; }
     .qr-box { background: #fff; padding: 10px; border-radius: 12px; display: inline-block; margin-top: 8px; }
     .qr-box img { max-width: 160px; max-height: 160px; display: block; }
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 90; background: rgba(9,9,11,.94); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .lock-card {
+      width: 100%; max-width: 420px; background: var(--card); border: 1px solid rgba(var(--c1-rgb), .5);
+      border-radius: 22px; padding: 20px; text-align: center;
+    }
     .footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); padding-top: 8px; }
     .link-btn { background: none; border: none; color: var(--c1); text-decoration: underline; font-weight: 700; cursor: pointer; }
   </style>
@@ -102,7 +127,10 @@
   <div class="shell">
     <div class="topbar">
       <div><span id="cloudDot" class="dot"></span><span id="cloudText">Conectando...</span></div>
-      <div id="shopPill" style="font-family:monospace;color:var(--muted);">Sin barbería</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span id="trialPill" class="pill hidden">3d prueba</span>
+        <span id="shopPill" style="font-family:monospace;color:var(--muted);">Sin barbería</span>
+      </div>
     </div>
 
     <!-- PUERTA DE ACCESO A BARBERÍA -->
@@ -127,6 +155,15 @@
             <button id="openEditorBtn" class="btn-ghost" style="padding:8px 10px;border-radius:10px;font-weight:700;" type="button">Editar página</button>
             <button id="changeShopBtn" class="btn-ghost" style="padding:8px 10px;border-radius:10px;font-weight:700;" type="button">Cambiar ID</button>
           </div>
+        </div>
+
+        <!-- CUENTA REGRESIVA PRUEBA GRATUITA 3 DÍAS -->
+        <div id="trialBanner" class="trial-banner">
+          <div>
+            <div id="trialLabel" style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted);">Prueba gratuita (3 días)</div>
+            <div id="trialSub" style="font-size:12px;color:var(--text);">Tiempo restante de acceso</div>
+          </div>
+          <div id="trialClock" class="clock">03d 00:00:00</div>
         </div>
 
         <div class="tabs">
@@ -161,18 +198,32 @@
           </div>
         </div>
 
-        <!-- MODO BARBERO -->
+        <!-- MODO BARBERO CON CONTRASEÑA / PIN -->
         <div id="barberView" class="hidden" style="margin-top:14px;">
-          <div class="row">
-            <input id="barberPhoneInput" class="input" placeholder="Celular cliente" inputmode="tel" />
-            <input id="barberNameInput" class="input" placeholder="Nombre cliente" />
+          <div id="barberLockBox" class="card" style="background:var(--elev);">
+            <h3 style="font-size:15px;">Contraseña / PIN del barbero</h3>
+            <p style="font-size:12px;color:var(--muted);margin-top:4px;">Ingresa el PIN de esta barbería para sumar sellos o canjear premios.</p>
+            <input id="barberPinInput" class="input" type="password" placeholder="PIN del barbero (por defecto 1234)" style="margin-top:10px;" />
+            <button id="barberUnlockBtn" class="btn btn-gold" type="button">Desbloquear Modo Barbero</button>
+            <div id="barberLockMsg" class="msg err"></div>
           </div>
-          <div class="row" style="margin-top:8px;">
-            <button id="addStampBtn" class="btn btn-gold" style="margin-top:0;" type="button">+1 Corte / Sello</button>
-            <button id="redeemBtn" class="btn btn-ghost" style="margin-top:0;" type="button">Canjear Premio</button>
+
+          <div id="barberPanelBox" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:12px;font-weight:800;color:#34D399;">Modo Barbero desbloqueado</span>
+              <button id="barberLockBtn" class="link-btn" type="button">Bloquear</button>
+            </div>
+            <div class="row">
+              <input id="barberPhoneInput" class="input" placeholder="Celular cliente" inputmode="tel" />
+              <input id="barberNameInput" class="input" placeholder="Nombre cliente" />
+            </div>
+            <div class="row" style="margin-top:8px;">
+              <button id="addStampBtn" class="btn btn-gold" style="margin-top:0;" type="button">+1 Corte / Sello</button>
+              <button id="redeemBtn" class="btn btn-ghost" style="margin-top:0;" type="button">Canjear Premio</button>
+            </div>
+            <div id="barberMsg" class="msg"></div>
+            <div id="clientsList" style="margin-top:12px;"></div>
           </div>
-          <div id="barberMsg" class="msg"></div>
-          <div id="clientsList" style="margin-top:12px;"></div>
         </div>
       </div>
 
@@ -216,6 +267,9 @@
           </div>
         </div>
 
+        <label class="label" for="edBarberPin">Contraseña / PIN del barbero</label>
+        <input id="edBarberPin" class="input" type="text" placeholder="Ej. 1234" />
+
         <label class="label">3 Colores característicos</label>
         <div class="row-3">
           <input id="edC1" class="input" type="color" value="#D4AF37" style="height:44px;padding:4px;" />
@@ -238,7 +292,7 @@
       </section>
     </section>
 
-    <!-- PANEL DESARROLLADOR (SINCRONIZADO CON developer_config/main) -->
+    <!-- PANEL DESARROLLADOR -->
     <section id="devModal" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h3 style="font-size:17px;">Panel Desarrollador</h3>
@@ -252,7 +306,7 @@
       </div>
 
       <div id="devAdminBox" class="hidden">
-        <label class="label" for="newShopId">Crear o abrir barbería</label>
+        <label class="label" for="newShopId">Crear o abrir barbería (prueba gratuita de 3 días)</label>
         <div class="row">
           <input id="newShopId" class="input" placeholder="ID (ej. BARB-104)" style="text-transform:uppercase;" />
           <input id="newShopName" class="input" placeholder="Nombre (ej. Barbería 104)" />
@@ -275,6 +329,21 @@
     </footer>
   </div>
 
+  <!-- BLOQUEO POR PRUEBA VENCIDA O SUSPENSIÓN -->
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="lock-card">
+      <div style="font-size:11px;font-weight:800;color:var(--c3);text-transform:uppercase;">Acceso pausado</div>
+      <h2 id="lockTitle" style="font-size:21px;margin-top:6px;">Prueba gratuita de 3 días finalizada</h2>
+      <p id="lockDesc" style="font-size:13px;color:var(--muted);margin-top:6px;">
+        Contacta al administrador para activar tu licencia o sumar días.
+      </p>
+      <div id="lockPayNotes" class="card" style="margin-top:12px;text-align:left;font-size:12.5px;white-space:pre-line;"></div>
+      <div id="lockQrBox" class="qr-box hidden"><img id="lockQrImg" alt="QR de pago" /></div>
+      <button id="lockOpenDevBtn" class="btn btn-gold" type="button">Activar desde Panel Desarrollador</button>
+      <button id="lockChangeShopBtn" class="btn btn-ghost" type="button">Cambiar ID de barbería</button>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -291,6 +360,7 @@
       measurementId: "G-HTR0CT754M"
     };
 
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
@@ -314,9 +384,10 @@
     };
 
     let masterPass = "";
+    let devConfig = {};
     let devUnlocked = false;
+    let barberUnlocked = false;
     let currentShopId = sessionStorage.getItem("bc_active_shop") || "";
-    let shopsMap = new Map();
     let unsubShop = null;
     let currentShopData = null;
     let qrTempDataUrl = "";
@@ -324,19 +395,96 @@
     const cloudDot = document.getElementById("cloudDot");
     const cloudText = document.getElementById("cloudText");
     const shopPill = document.getElementById("shopPill");
+    const trialPill = document.getElementById("trialPill");
 
     const setMsg = (el, text, isErr = false) => {
       el.textContent = text;
       el.classList.toggle("err", isErr);
     };
 
+    const formatCountdown = (ms) => {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(days)}d ${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+    };
+
+    const updateTrialUI = () => {
+      if (!currentShopData) {
+        trialPill.classList.add("hidden");
+        document.getElementById("lockScreen").classList.add("hidden");
+        return;
+      }
+      const status = currentShopData.licenseStatus || "trial";
+      const endsAt = Number(currentShopData.trialEndsAt || 0);
+      const remaining = endsAt - Date.now();
+      const banner = document.getElementById("trialBanner");
+      const clock = document.getElementById("trialClock");
+      const label = document.getElementById("trialLabel");
+      const sub = document.getElementById("trialSub");
+
+      trialPill.classList.remove("hidden", "active", "expired");
+      banner.classList.remove("active", "expired");
+
+      if (status === "active") {
+        trialPill.textContent = "Licencia activa";
+        trialPill.classList.add("active");
+        banner.classList.add("active");
+        label.textContent = "Licencia activa";
+        sub.textContent = "Sin límite de tiempo";
+        clock.textContent = "ILIMITADA";
+        document.getElementById("lockScreen").classList.add("hidden");
+        return;
+      }
+
+      const expired = status === "suspended" || (endsAt > 0 && remaining <= 0);
+      if (expired) {
+        trialPill.textContent = "Vencida";
+        trialPill.classList.add("expired");
+        banner.classList.add("expired");
+        label.textContent = status === "suspended" ? "Cuenta suspendida" : "Prueba de 3 días vencida";
+        sub.textContent = "Activa la licencia en el Panel Desarrollador";
+        clock.textContent = "00d 00:00:00";
+
+        if (!devUnlocked) {
+          document.getElementById("lockTitle").textContent =
+            status === "suspended" ? "Barbería suspendida" : "Prueba gratuita de 3 días finalizada";
+          document.getElementById("lockPayNotes").textContent =
+            currentShopData.paymentNotes || devConfig.paymentNotes || "Contacta al administrador para renovar.";
+          const qr = currentShopData.qrDataUrl || devConfig.qrDataUrl || "";
+          const qrBox = document.getElementById("lockQrBox");
+          if (qr) {
+            document.getElementById("lockQrImg").src = qr;
+            qrBox.classList.remove("hidden");
+          } else {
+            qrBox.classList.add("hidden");
+          }
+          document.getElementById("lockScreen").classList.remove("hidden");
+        } else {
+          document.getElementById("lockScreen").classList.add("hidden");
+        }
+        return;
+      }
+
+      trialPill.textContent = `Prueba ${formatCountdown(remaining).slice(0, 3)}`;
+      label.textContent = "Prueba gratuita (3 días)";
+      sub.textContent = "Tiempo restante antes del bloqueo";
+      clock.textContent = formatCountdown(remaining);
+      document.getElementById("lockScreen").classList.add("hidden");
+    };
+
+    setInterval(updateTrialUI, 1000);
+
     // Escucha configuración maestra en tiempo real
     onSnapshot(doc(db, "developer_config", "main"), (snap) => {
       cloudDot.classList.add("ok");
       cloudText.textContent = "Nube Firestore activa";
       if (!snap.exists()) return;
-      const data = snap.data();
-      masterPass = String(data.masterPass || "");
+      devConfig = snap.data();
+      masterPass = String(devConfig.masterPass || "");
       const savedPass = sessionStorage.getItem("bc_dev_pass") || "";
       if (devUnlocked && savedPass !== masterPass) {
         devUnlocked = false;
@@ -345,6 +493,7 @@
         document.getElementById("devLoginBox").classList.remove("hidden");
         setMsg(document.getElementById("devMsg"), "La clave cambió en la nube. Vuelve a entrar.", true);
       }
+      updateTrialUI();
     }, (err) => {
       cloudDot.classList.remove("ok");
       cloudText.textContent = "Error de nube";
@@ -353,31 +502,53 @@
 
     // Escucha catálogo de barberías para el panel desarrollador
     onSnapshot(collection(db, "shops"), (snap) => {
-      shopsMap.clear();
       const box = document.getElementById("devShopsList");
       box.innerHTML = "";
       snap.forEach((d) => {
         const item = { id: d.id, ...d.data() };
-        shopsMap.set(d.id, item);
+        const status = item.licenseStatus || "trial";
 
         const div = document.createElement("div");
         div.className = "shop-item";
-        div.innerHTML = `<div><strong>${d.id}</strong><div style="font-size:12px;color:var(--muted);">${item.name || "Sin nombre"}</div></div>`;
+        div.innerHTML = `
+          <div>
+            <strong>${d.id}</strong> · <span class="pill ${status === "active" ? "active" : status === "suspended" ? "expired" : ""}">${status}</span>
+            <div style="font-size:12px;color:var(--muted);">${item.name || "Sin nombre"} · PIN: ${item.barberPin || "1234"}</div>
+          </div>
+        `;
         const actions = document.createElement("div");
         actions.style.display = "flex";
         actions.style.gap = "6px";
+        actions.style.flexWrap = "wrap";
 
         const openBtn = document.createElement("button");
         openBtn.className = "btn-ghost";
-        openBtn.style.padding = "6px 10px";
-        openBtn.style.borderRadius = "8px";
+        openBtn.style.padding = "6px 9px"; openBtn.style.borderRadius = "8px";
         openBtn.textContent = "Abrir";
         openBtn.onclick = () => selectShop(d.id);
 
+        const trialBtn = document.createElement("button");
+        trialBtn.className = "btn-ghost";
+        trialBtn.style.padding = "6px 9px"; trialBtn.style.borderRadius = "8px";
+        trialBtn.textContent = "+3d";
+        trialBtn.onclick = async () => {
+          await setDoc(doc(db, "shops", d.id), {
+            licenseStatus: "trial",
+            trialEndsAt: Date.now() + THREE_DAYS_MS
+          }, { merge: true });
+        };
+
+        const actBtn = document.createElement("button");
+        actBtn.className = "btn-ghost";
+        actBtn.style.padding = "6px 9px"; actBtn.style.borderRadius = "8px";
+        actBtn.textContent = "Activar";
+        actBtn.onclick = async () => {
+          await setDoc(doc(db, "shops", d.id), { licenseStatus: "active" }, { merge: true });
+        };
+
         const delBtn = document.createElement("button");
         delBtn.className = "btn-danger";
-        delBtn.style.padding = "6px 10px";
-        delBtn.style.borderRadius = "8px";
+        delBtn.style.padding = "6px 9px"; delBtn.style.borderRadius = "8px";
         delBtn.textContent = "Borrar";
         delBtn.onclick = async () => {
           if (confirm(`¿Borrar ${d.id} de Firestore?`)) {
@@ -385,11 +556,16 @@
           }
         };
 
-        actions.append(openBtn, delBtn);
+        actions.append(openBtn, trialBtn, actBtn, delBtn);
         div.appendChild(actions);
         box.appendChild(div);
       });
     });
+
+    const syncBarberLockUI = () => {
+      document.getElementById("barberLockBox").classList.toggle("hidden", barberUnlocked);
+      document.getElementById("barberPanelBox").classList.toggle("hidden", !barberUnlocked);
+    };
 
     const renderShop = (shop) => {
       currentShopData = shop;
@@ -400,12 +576,12 @@
       document.getElementById("appTitle").textContent = shop.name || shop.id;
       document.getElementById("appSub").textContent = `${shop.city || "Yopal, Casanare"} · Premio: ${shop.reward || "Corte gratis"}`;
 
-      // Rellenar editor
       document.getElementById("edName").value = shop.name || "";
       document.getElementById("edCity").value = shop.city || "Yopal, Casanare";
       document.getElementById("edReward").value = shop.reward || "Corte gratis";
       document.getElementById("edGoal").value = String(shop.goal || 5);
       document.getElementById("edTheme").value = shop.theme || "dark";
+      document.getElementById("edBarberPin").value = shop.barberPin || "1234";
       document.getElementById("edC1").value = shop.colors?.[0] || "#D4AF37";
       document.getElementById("edC2").value = shop.colors?.[1] || "#E5E7EB";
       document.getElementById("edC3").value = shop.colors?.[2] || "#F59E0B";
@@ -420,22 +596,34 @@
         qrBox.classList.add("hidden");
       }
 
+      syncBarberLockUI();
       renderClientsList();
+      updateTrialUI();
     };
 
     const selectShop = (shopId) => {
       const cleanId = shopId.trim().toUpperCase();
       if (!cleanId) return;
       currentShopId = cleanId;
+      barberUnlocked = false;
       sessionStorage.setItem("bc_active_shop", cleanId);
       if (unsubShop) unsubShop();
 
-      unsubShop = onSnapshot(doc(db, "shops", cleanId), (snap) => {
+      unsubShop = onSnapshot(doc(db, "shops", cleanId), async (snap) => {
         if (!snap.exists()) {
           setMsg(document.getElementById("gateMsg"), `No existe ${cleanId} en Firestore. Créala en el Panel Desarrollador.`, true);
           return;
         }
-        renderShop({ id: snap.id, ...snap.data() });
+        const raw = snap.data();
+        if (!raw.trialEndsAt && !raw.licenseStatus) {
+          await setDoc(doc(db, "shops", cleanId), {
+            licenseStatus: "trial",
+            trialEndsAt: Date.now() + THREE_DAYS_MS,
+            barberPin: raw.barberPin || "1234"
+          }, { merge: true });
+          return;
+        }
+        renderShop({ id: snap.id, barberPin: "1234", ...raw });
       });
     };
 
@@ -448,9 +636,13 @@
     document.getElementById("changeShopBtn").addEventListener("click", () => {
       sessionStorage.removeItem("bc_active_shop");
       currentShopId = "";
+      currentShopData = null;
+      barberUnlocked = false;
+      document.getElementById("lockScreen").classList.add("hidden");
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("gateView").classList.remove("hidden");
       shopPill.textContent = "Sin barbería";
+      trialPill.classList.add("hidden");
     });
 
     // Pestañas Cliente / Barbero
@@ -465,6 +657,25 @@
       tabBarber.classList.add("active"); tabClient.classList.remove("active");
       document.getElementById("barberView").classList.remove("hidden");
       document.getElementById("clientView").classList.add("hidden");
+      syncBarberLockUI();
+    };
+
+    // Contraseña / PIN del barbero
+    document.getElementById("barberUnlockBtn").onclick = () => {
+      const entered = document.getElementById("barberPinInput").value.trim();
+      const expected = String(currentShopData?.barberPin || "1234").trim();
+      if (entered === expected) {
+        barberUnlocked = true;
+        document.getElementById("barberPinInput").value = "";
+        setMsg(document.getElementById("barberLockMsg"), "");
+        syncBarberLockUI();
+      } else {
+        setMsg(document.getElementById("barberLockMsg"), "PIN del barbero incorrecto.", true);
+      }
+    };
+    document.getElementById("barberLockBtn").onclick = () => {
+      barberUnlocked = false;
+      syncBarberLockUI();
     };
 
     const renderClientCard = (phone, client) => {
@@ -507,8 +718,7 @@
         div.innerHTML = `<div><strong>${info.name || "Cliente"}</strong><div style="font-size:12px;color:var(--muted);">${phone} · ${info.stamps || 0} sellos</div></div>`;
         const btn = document.createElement("button");
         btn.className = "btn-ghost";
-        btn.style.padding = "6px 10px";
-        btn.style.borderRadius = "8px";
+        btn.style.padding = "6px 10px"; btn.style.borderRadius = "8px";
         btn.textContent = "Ver";
         btn.onclick = () => {
           document.getElementById("clientPhone").value = phone;
@@ -521,6 +731,7 @@
     };
 
     const mutateClientStamps = async (delta, redeem = false) => {
+      if (!barberUnlocked) return;
       const msgEl = document.getElementById("barberMsg");
       const phone = document.getElementById("barberPhoneInput").value.replace(/\D/g, "");
       const name = document.getElementById("barberNameInput").value.trim();
@@ -569,6 +780,7 @@
           reward: document.getElementById("edReward").value.trim() || "Corte gratis",
           goal: Number(document.getElementById("edGoal").value || 5),
           theme: document.getElementById("edTheme").value,
+          barberPin: document.getElementById("edBarberPin").value.trim() || "1234",
           colors: [
             document.getElementById("edC1").value,
             document.getElementById("edC2").value,
@@ -589,6 +801,11 @@
     const devModal = document.getElementById("devModal");
     document.getElementById("openDevBtn").onclick = () => devModal.classList.remove("hidden");
     document.getElementById("closeDevBtn").onclick = () => devModal.classList.add("hidden");
+    document.getElementById("lockOpenDevBtn").onclick = () => {
+      document.getElementById("lockScreen").classList.add("hidden");
+      devModal.classList.remove("hidden");
+    };
+    document.getElementById("lockChangeShopBtn").onclick = () => document.getElementById("changeShopBtn").click();
 
     document.getElementById("devLoginBtn").onclick = () => {
       const entered = document.getElementById("devPassInput").value.trim();
@@ -601,6 +818,7 @@
         document.getElementById("devLoginBox").classList.add("hidden");
         document.getElementById("devAdminBox").classList.remove("hidden");
         setMsg(msgEl, "Acceso concedido.");
+        updateTrialUI();
       } else {
         setMsg(msgEl, "Clave incorrecta.", true);
       }
@@ -618,11 +836,14 @@
           reward: "Corte gratis",
           goal: 5,
           theme: "dark",
+          barberPin: "1234",
+          licenseStatus: "trial",
+          trialEndsAt: Date.now() + THREE_DAYS_MS,
           colors: ["#D4AF37", "#E5E7EB", "#F59E0B"],
           clients: {},
           updatedAt: Date.now()
         }, { merge: true });
-        setMsg(msgEl, `Guardada ${id} en Firestore.`);
+        setMsg(msgEl, `Guardada ${id} con 3 días de prueba gratuita.`);
         selectShop(id);
       } catch (e) {
         setMsg(msgEl, "Error: " + e.message, true);
@@ -648,6 +869,7 @@
       sessionStorage.removeItem("bc_dev_pass");
       document.getElementById("devAdminBox").classList.add("hidden");
       document.getElementById("devLoginBox").classList.remove("hidden");
+      updateTrialUI();
     };
   </script>
 </body>
